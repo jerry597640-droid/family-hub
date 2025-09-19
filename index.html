@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Hub 家庭入口 - OneNote 首頁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .family-photo-banner {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .family-photo-banner:hover {
+            transform: scale(1.02);
+        }
+
+        .photo-overlay {
+            background: rgba(79, 70, 229, 0.8);
+            backdrop-filter: blur(2px);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .family-photo-banner:hover .photo-overlay {
+            background: rgba(79, 70, 229, 0.9);
+        }
+
+        .photo-overlay h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .photo-overlay p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .photo-upload-hint {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .family-photo-banner:hover .photo-upload-hint {
+            opacity: 1;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: #e2e8f0;
+            color: #4f46e5;
+        }
+
+        .nav-tab.active {
+            color: #4f46e5;
+            border-bottom-color: #4f46e5;
+            background: white;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .announcement {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid #f59e0b;
+        }
+
+        .calendar {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-left: 4px solid #3b82f6;
+        }
+
+        .quick-links {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-left: 4px solid #10b981;
+        }
+
+        .announcement-item {
+            background: rgba(255,255,255,0.7);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .announcement-date {
+            font-size: 0.9rem;
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        .announcement-text {
+            margin-top: 5px;
+            color: #1f2937;
+        }
+
+        .calendar-widget {
+            background: rgba(255,255,255,0.7);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .calendar-date {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .calendar-month {
+            font-size: 1.1rem;
+            color: #3730a3;
+            margin-bottom: 15px;
+        }
+
+        .calendar-events {
+            text-align: left;
+        }
+
+        .event-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(59,130,246,0.2);
+            color: #1e40af;
+        }
+
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .quick-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 10px;
+            text-decoration: none;
+            color: #059669;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .quick-link:hover {
+            background: rgba(255,255,255,0.9);
+            transform: scale(1.05);
+        }
+
+        .quick-link-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .quick-link-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            max-width: 100%;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            min-height: fit-content;
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .file-list {
+            list-style: none;
+        }
+
+        .file-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            color: #64748b;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .file-item:hover {
+            color: #4f46e5;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .photo-item {
+            aspect-ratio: 1;
+            background: linear-gradient(45deg, #f3f4f6, #e5e7eb);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05);
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .todo-checkbox {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .todo-text {
+            color: #374151;
+        }
+
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: #9ca3af;
+        }
+
+        .link-setting-item, .announcement-setting-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            clear: both;
+        }
+
+        .link-setting-item label, .announcement-setting-item label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .link-setting-item input, .announcement-setting-item input {
+            width: 100%;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .link-setting-item input:focus, .announcement-setting-item input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .appearance-settings .setting-row {
+            margin-bottom: 15px;
+        }
+
+        .appearance-settings label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .appearance-settings input, .appearance-settings select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .appearance-settings input:focus, .appearance-settings select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #10b981;
+            display: none;
+        }
+
+        .document-category, .todo-category {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            clear: both;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .category-header h4 {
+            margin: 0;
+            color: #374151;
+            font-size: 1.1rem;
+        }
+
+        .add-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: #059669;
+        }
+
+        .editable-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            min-height: 50px;
+        }
+
+        .editable-item input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .editable-item input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .calendar-event-item, .announcement-item-editable {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            clear: both;
+        }
+
+        .calendar-event-item input, .announcement-item-editable input {
+            width: 100%;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .calendar-event-item input:focus, .announcement-item-editable input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .item-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                justify-content: flex-start;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            
+            .link-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .photo-overlay h1 {
+                font-size: 2rem;
+            }
+            
+            .photo-overlay p {
+                font-size: 1rem;
+            }
+            
+            .photo-overlay {
+                padding: 20px;
+            }
+            
+            .family-photo-banner {
+                min-height: 150px;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .section-card {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .editable-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .editable-item input {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+            
+            .link-setting-item, .announcement-setting-item {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            .document-category, .todo-category {
+                padding: 15px;
+                margin-bottom: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="family-photo-banner" id="familyPhotoBanner" onclick="uploadFamilyPhoto()">
+                <div class="photo-upload-hint">點擊上傳家庭照片</div>
+                <div class="photo-overlay">
+                    <h1>🏠 Family Hub 家庭入口</h1>
+                    <p>OneNote 打造的家庭管理中心 - 跨裝置同步，全家共享</p>
+                </div>
+            </div>
+            <input type="file" id="familyPhotoInput" accept="image/*" style="display: none;" onchange="handleFamilyPhotoUpload(event)">
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('home')">🏠 首頁</button>
+            <button class="nav-tab" onclick="showTab('documents')">📁 家庭文件</button>
+            <button class="nav-tab" onclick="showTab('photos')">📸 照片牆</button>
+            <button class="nav-tab" onclick="showTab('todos')">✅ 待辦清單</button>
+            <button class="nav-tab" onclick="showTab('finance')">📊 財務總覽</button>
+            <button class="nav-tab" onclick="showTab('settings')">⚙️ 設定</button>
+        </div>
+
+        <div class="content">
+            <!-- 首頁 Tab -->
+            <div id="home" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="card announcement">
+                        <div class="card-header">
+                            <div class="card-icon">📢</div>
+                            <div class="card-title">家庭公告</div>
+                        </div>
+                        <div class="announcement-item">
+                            <div class="announcement-date">2024/12/30</div>
+                            <div class="announcement-text">晚餐聚會 18:30 @ 爸媽家</div>
+                        </div>
+                        <div class="announcement-item">
+                            <div class="announcement-date">2025/01/05</div>
+                            <div class="announcement-text">帳單繳費日（電費、水費、網路費）</div>
+                        </div>
+                        <div class="announcement-item">
+                            <div class="announcement-date">2025/01/10</div>
+                            <div class="announcement-text">小明期末考週開始，請保持安靜</div>
+                        </div>
+                    </div>
+
+                    <div class="card calendar">
+                        <div class="card-header">
+                            <div class="card-icon">📅</div>
+                            <div class="card-title">家庭行事曆</div>
+                        </div>
+                        <div class="calendar-widget">
+                            <div class="calendar-date">28</div>
+                            <div class="calendar-month">2024年12月</div>
+                            <div class="calendar-events">
+                                <div class="event-item">📚 小明補習 14:00</div>
+                                <div class="event-item">🛒 採買年貨 16:00</div>
+                                <div class="event-item">🍽️ 家庭聚餐 18:30</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card quick-links">
+                        <div class="card-header">
+                            <div class="card-icon">🔗</div>
+                            <div class="card-title">快速連結</div>
+                        </div>
+                        <div class="link-grid">
+                            <div class="quick-link" onclick="openLink('finance')">
+                                <div class="quick-link-icon">📊</div>
+                                <div class="quick-link-text">財務總表</div>
+                            </div>
+                            <div class="quick-link" onclick="openLink('photos')">
+                                <div class="quick-link-icon">📸</div>
+                                <div class="quick-link-text">旅行照片</div>
+                            </div>
+                            <div class="quick-link" onclick="openLink('documents')">
+                                <div class="quick-link-icon">📋</div>
+                                <div class="quick-link-text">保險文件</div>
+                            </div>
+                            <div class="quick-link" onclick="openLink('todos')">
+                                <div class="quick-link-icon">✅</div>
+                                <div class="quick-link-text">待辦事項</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 家庭文件 Tab -->
+            <div id="documents" class="tab-content">
+                <div class="section-grid">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">🛡️</div>
+                            <div class="section-title">保險文件</div>
+                        </div>
+                        <ul class="file-list">
+                            <li class="file-item">📄 人壽保險合約.pdf</li>
+                            <li class="file-item">📄 汽車保險單.pdf</li>
+                            <li class="file-item">📄 醫療保險證明.pdf</li>
+                            <li class="file-item">📄 房屋保險合約.pdf</li>
+                        </ul>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">📋</div>
+                            <div class="section-title">合約文件</div>
+                        </div>
+                        <ul class="file-list">
+                            <li class="file-item">📄 房屋租賃合約.pdf</li>
+                            <li class="file-item">📄 網路服務合約.pdf</li>
+                            <li class="file-item">📄 手機門號合約.pdf</li>
+                            <li class="file-item">📄 水電瓦斯合約.pdf</li>
+                        </ul>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">🏫</div>
+                            <div class="section-title">學校文件</div>
+                        </div>
+                        <ul class="file-list">
+                            <li class="file-item">📄 小明成績單.pdf</li>
+                            <li class="file-item">📄 學費繳費單.pdf</li>
+                            <li class="file-item">📄 家長同意書.pdf</li>
+                            <li class="file-item">📄 畢業證書.pdf</li>
+                        </ul>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">💰</div>
+                            <div class="section-title">財務文件</div>
+                        </div>
+                        <ul class="file-list">
+                            <li class="file-item">📊 家庭收支表.xlsx</li>
+                            <li class="file-item">📄 銀行對帳單.pdf</li>
+                            <li class="file-item">📄 投資報告書.pdf</li>
+                            <li class="file-item">📄 稅務申報表.pdf</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 照片牆 Tab -->
+            <div id="photos" class="tab-content">
+                <div class="section-grid">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">✈️</div>
+                            <div class="section-title">旅行回憶</div>
+                        </div>
+                        <div class="photo-grid">
+                            <div class="photo-item">🏖️</div>
+                            <div class="photo-item">🏔️</div>
+                            <div class="photo-item">🏛️</div>
+                            <div class="photo-item">🌸</div>
+                            <div class="photo-item">🎡</div>
+                            <div class="photo-item">🏰</div>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">🎉</div>
+                            <div class="section-title">生活點滴</div>
+                        </div>
+                        <div class="photo-grid">
+                            <div class="photo-item">🎂</div>
+                            <div class="photo-item">🍽️</div>
+                            <div class="photo-item">🎓</div>
+                            <div class="photo-item">🎄</div>
+                            <div class="photo-item">👨‍👩‍👧‍👦</div>
+                            <div class="photo-item">🐕</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 待辦清單 Tab -->
+            <div id="todos" class="tab-content">
+                <div class="section-grid">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">👨</div>
+                            <div class="section-title">爸爸的待辦</div>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="todo-text">繳交汽車保險費</span>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox" checked>
+                            <span class="todo-text completed">修理廚房水龍頭</span>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="todo-text">預約健康檢查</span>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">👩</div>
+                            <div class="section-title">媽媽的待辦</div>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="todo-text">採買年貨食材</span>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="todo-text">整理衣櫃換季</span>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox" checked>
+                            <span class="todo-text completed">預約美髮沙龍</span>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">👨‍👩‍👧‍👦</div>
+                            <div class="section-title">家庭共用</div>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="todo-text">規劃春節旅遊</span>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="todo-text">大掃除分工安排</span>
+                        </div>
+                        <div class="todo-item">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="todo-text">更新家庭保險</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 財務總覽 Tab -->
+            <div id="finance" class="tab-content">
+                <div class="section-grid">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">💵</div>
+                            <div class="section-title">12月收支總覽</div>
+                        </div>
+                        <div style="padding: 20px; background: #f8fafc; border-radius: 10px; margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>總收入：</span>
+                                <span style="color: #10b981; font-weight: bold;">NT$ 85,000</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>總支出：</span>
+                                <span style="color: #ef4444; font-weight: bold;">NT$ 62,000</span>
+                            </div>
+                            <hr style="margin: 10px 0; border: 1px solid #e2e8f0;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-weight: bold;">結餘：</span>
+                                <span style="color: #10b981; font-weight: bold;">NT$ 23,000</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">📊</div>
+                            <div class="section-title">支出分類</div>
+                        </div>
+                        <ul class="file-list">
+                            <li class="file-item">🏠 房租水電：NT$ 25,000</li>
+                            <li class="file-item">🍽️ 伙食費：NT$ 15,000</li>
+                            <li class="file-item">🚗 交通費：NT$ 8,000</li>
+                            <li class="file-item">🎓 教育費：NT$ 10,000</li>
+                            <li class="file-item">💊 醫療費：NT$ 4,000</li>
+                        </ul>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">🎯</div>
+                            <div class="section-title">儲蓄目標</div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>旅遊基金</span>
+                                <span>75%</span>
+                            </div>
+                            <div style="background: #e2e8f0; height: 10px; border-radius: 5px;">
+                                <div style="background: #10b981; height: 100%; width: 75%; border-radius: 5px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>緊急預備金</span>
+                                <span>60%</span>
+                            </div>
+                            <div style="background: #e2e8f0; height: 10px; border-radius: 5px;">
+                                <div style="background: #3b82f6; height: 100%; width: 60%; border-radius: 5px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 設定 Tab -->
+            <div id="settings" class="tab-content">
+                <div class="settings-grid">
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">🔗</div>
+                            <div class="section-title">快速連結設定</div>
+                        </div>
+                        <div id="quickLinksSettings">
+                            <!-- 動態生成的快速連結設定 -->
+                        </div>
+                        <button class="save-btn" onclick="addQuickLink()">➕ 新增快速連結</button>
+                        <button class="save-btn" onclick="saveQuickLinks()">💾 儲存設定</button>
+                        <div id="quickLinksMessage" class="success-message">✅ 快速連結設定已儲存！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">📁</div>
+                            <div class="section-title">文件管理</div>
+                        </div>
+                        <div id="documentLinksSettings">
+                            <div class="document-category">
+                                <div class="category-header">
+                                    <h4>🛡️ 保險文件</h4>
+                                    <button class="add-btn" onclick="addDocument('insurance')">➕ 新增</button>
+                                </div>
+                                <div id="insuranceDocs">
+                                    <!-- 動態生成的保險文件 -->
+                                </div>
+                            </div>
+                            
+                            <div class="document-category">
+                                <div class="category-header">
+                                    <h4>📋 合約文件</h4>
+                                    <button class="add-btn" onclick="addDocument('contract')">➕ 新增</button>
+                                </div>
+                                <div id="contractDocs">
+                                    <!-- 動態生成的合約文件 -->
+                                </div>
+                            </div>
+                            
+                            <div class="document-category">
+                                <div class="category-header">
+                                    <h4>🏫 學校文件</h4>
+                                    <button class="add-btn" onclick="addDocument('school')">➕ 新增</button>
+                                </div>
+                                <div id="schoolDocs">
+                                    <!-- 動態生成的學校文件 -->
+                                </div>
+                            </div>
+                            
+                            <div class="document-category">
+                                <div class="category-header">
+                                    <h4>💰 財務文件</h4>
+                                    <button class="add-btn" onclick="addDocument('finance')">➕ 新增</button>
+                                </div>
+                                <div id="financeDocs">
+                                    <!-- 動態生成的財務文件 -->
+                                </div>
+                            </div>
+                        </div>
+                        <button class="save-btn" onclick="saveDocumentLinks()">💾 儲存所有文件</button>
+                        <div id="documentMessage" class="success-message">✅ 文件設定已更新！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">📸</div>
+                            <div class="section-title">照片連結設定</div>
+                        </div>
+                        <div id="photoLinksSettings">
+                            <div class="link-setting-item">
+                                <label>首頁家庭照片：</label>
+                                <input type="text" id="familyBannerUrl" placeholder="如：iCloud 照片、OneDrive 或 Google Photos 連結">
+                                <small style="color: #6b7280; font-size: 0.8rem; display: block; margin-top: 5px;">
+                                    💡 支援 iCloud Photos、OneDrive、Google Photos 等雲端相簿連結
+                                </small>
+                            </div>
+                            <div class="link-setting-item">
+                                <label>旅行回憶相簿連結：</label>
+                                <input type="text" id="travelPhotosUrl" placeholder="如：OneDrive 相簿或 Google Photos 連結">
+                                <small style="color: #6b7280; font-size: 0.8rem; display: block; margin-top: 5px;">
+                                    📱 支援 iCloud 共享相簿連結
+                                </small>
+                            </div>
+                            <div class="link-setting-item">
+                                <label>生活點滴相簿連結：</label>
+                                <input type="text" id="lifePhotosUrl" placeholder="如：家庭照片資料夾連結">
+                                <small style="color: #6b7280; font-size: 0.8rem; display: block; margin-top: 5px;">
+                                    🍎 可使用 iCloud 照片共享連結
+                                </small>
+                            </div>
+                        </div>
+                        <button class="save-btn" onclick="savePhotoLinks()">💾 儲存照片連結</button>
+                        <div id="photoMessage" class="success-message">✅ 照片連結已更新！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">✅</div>
+                            <div class="section-title">待辦清單連結</div>
+                        </div>
+                        <div id="todoLinksSettings">
+                            <div class="link-setting-item">
+                                <label>爸爸的待辦清單：</label>
+                                <input type="text" id="dadTodoUrl" placeholder="如：Microsoft To Do 或 Notion 連結">
+                            </div>
+                            <div class="link-setting-item">
+                                <label>媽媽的待辦清單：</label>
+                                <input type="text" id="momTodoUrl" placeholder="如：Microsoft To Do 或 Notion 連結">
+                            </div>
+                            <div class="link-setting-item">
+                                <label>家庭共用待辦：</label>
+                                <input type="text" id="familyTodoUrl" placeholder="如：共享的待辦清單連結">
+                            </div>
+                        </div>
+                        <button class="save-btn" onclick="saveTodoLinks()">💾 儲存待辦連結</button>
+                        <div id="todoMessage" class="success-message">✅ 待辦連結已更新！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">📊</div>
+                            <div class="section-title">財務工具連結</div>
+                        </div>
+                        <div id="financeLinksSettings">
+                            <div class="link-setting-item">
+                                <label>家庭收支表：</label>
+                                <input type="text" id="budgetUrl" placeholder="如：Excel Online 試算表連結">
+                            </div>
+                            <div class="link-setting-item">
+                                <label>銀行帳戶：</label>
+                                <input type="text" id="bankUrl" placeholder="如：網路銀行連結">
+                            </div>
+                            <div class="link-setting-item">
+                                <label>投資帳戶：</label>
+                                <input type="text" id="investUrl" placeholder="如：投資平台連結">
+                            </div>
+                            <div class="link-setting-item">
+                                <label>記帳 App：</label>
+                                <input type="text" id="expenseUrl" placeholder="如：記帳軟體連結">
+                            </div>
+                        </div>
+                        <button class="save-btn" onclick="saveFinanceLinks()">💾 儲存財務連結</button>
+                        <div id="financeMessage" class="success-message">✅ 財務連結已更新！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">📢</div>
+                            <div class="section-title">公告管理</div>
+                        </div>
+                        <div id="announcementSettings">
+                            <!-- 動態生成的公告設定 -->
+                        </div>
+                        <button class="save-btn" onclick="addAnnouncement()">➕ 新增公告</button>
+                        <button class="save-btn" onclick="saveAnnouncements()">💾 儲存公告</button>
+                        <div id="announcementMessage" class="success-message">✅ 公告內容已更新！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">📅</div>
+                            <div class="section-title">行事曆管理</div>
+                        </div>
+                        <div id="calendarSettings">
+                            <!-- 動態生成的行事曆設定 -->
+                        </div>
+                        <button class="save-btn" onclick="addCalendarEvent()">➕ 新增行程</button>
+                        <button class="save-btn" onclick="saveCalendarEvents()">💾 儲存行程</button>
+                        <div id="calendarMessage" class="success-message">✅ 行事曆已更新！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">✅</div>
+                            <div class="section-title">待辦清單管理</div>
+                        </div>
+                        <div id="todoManagement">
+                            <div class="todo-category">
+                                <div class="category-header">
+                                    <h4>👨 爸爸的待辦</h4>
+                                    <button class="add-btn" onclick="addTodoItem('dad')">➕ 新增</button>
+                                </div>
+                                <div id="dadTodos">
+                                    <!-- 動態生成的待辦事項 -->
+                                </div>
+                                <input type="text" id="dadTodoUrl" placeholder="外部待辦清單連結 (如：Microsoft To Do)" style="width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            </div>
+                            
+                            <div class="todo-category">
+                                <div class="category-header">
+                                    <h4>👩 媽媽的待辦</h4>
+                                    <button class="add-btn" onclick="addTodoItem('mom')">➕ 新增</button>
+                                </div>
+                                <div id="momTodos">
+                                    <!-- 動態生成的待辦事項 -->
+                                </div>
+                                <input type="text" id="momTodoUrl" placeholder="外部待辦清單連結 (如：Notion)" style="width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            </div>
+                            
+                            <div class="todo-category">
+                                <div class="category-header">
+                                    <h4>👨‍👩‍👧‍👦 家庭共用</h4>
+                                    <button class="add-btn" onclick="addTodoItem('family')">➕ 新增</button>
+                                </div>
+                                <div id="familyTodos">
+                                    <!-- 動態生成的待辦事項 -->
+                                </div>
+                                <input type="text" id="familyTodoUrl" placeholder="共享待辦清單連結" style="width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            </div>
+                        </div>
+                        <button class="save-btn" onclick="saveTodoItems()">💾 儲存待辦清單</button>
+                        <div id="todoManagementMessage" class="success-message">✅ 待辦清單已更新！</div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="section-header">
+                            <div class="section-icon">🎨</div>
+                            <div class="section-title">外觀設定</div>
+                        </div>
+                        <div class="appearance-settings">
+                            <div class="setting-row">
+                                <label>家庭名稱：</label>
+                                <input type="text" id="familyName" value="Family Hub 家庭入口">
+                            </div>
+                            <div class="setting-row">
+                                <label>副標題：</label>
+                                <input type="text" id="subtitle" value="OneNote 打造的家庭管理中心 - 跨裝置同步，全家共享">
+                            </div>
+                            <div class="setting-row">
+                                <label>主題色彩：</label>
+                                <select id="themeColor">
+                                    <option value="purple">紫色 (預設)</option>
+                                    <option value="blue">藍色</option>
+                                    <option value="green">綠色</option>
+                                    <option value="orange">橘色</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="save-btn" onclick="saveAppearance()">💾 儲存外觀</button>
+                        <div id="appearanceMessage" class="success-message">✅ 外觀設定已套用！</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // 隱藏所有 tab content
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 移除所有 nav-tab 的 active class
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 顯示選中的 tab content
+            document.getElementById(tabName).classList.add('active');
+
+            // 添加 active class 到對應的 nav-tab
+            event.target.classList.add('active');
+        }
+
+        function openLink(section) {
+            showTab(section);
+            // 更新對應的 nav-tab
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            const targetTab = Array.from(navTabs).find(tab => 
+                tab.textContent.includes(getTabName(section))
+            );
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+        }
+
+        function getTabName(section) {
+            const tabNames = {
+                'finance': '財務總覽',
+                'photos': '照片牆',
+                'documents': '家庭文件',
+                'todos': '待辦清單'
+            };
+            return tabNames[section] || '';
+        }
+
+        // 全域資料儲存
+        let quickLinksData = [
+            { name: '財務總表', icon: '📊', url: '' },
+            { name: '旅行照片', icon: '📸', url: '' },
+            { name: '保險文件', icon: '📋', url: '' },
+            { name: '待辦事項', icon: '✅', url: '' }
+        ];
+
+        let documentsData = {
+            insurance: [
+                { name: '人壽保險合約.pdf', url: '' },
+                { name: '汽車保險單.pdf', url: '' },
+                { name: '醫療保險證明.pdf', url: '' },
+                { name: '房屋保險合約.pdf', url: '' }
+            ],
+            contract: [
+                { name: '房屋租賃合約.pdf', url: '' },
+                { name: '網路服務合約.pdf', url: '' },
+                { name: '手機門號合約.pdf', url: '' },
+                { name: '水電瓦斯合約.pdf', url: '' }
+            ],
+            school: [
+                { name: '小明成績單.pdf', url: '' },
+                { name: '學費繳費單.pdf', url: '' },
+                { name: '家長同意書.pdf', url: '' },
+                { name: '畢業證書.pdf', url: '' }
+            ],
+            finance: [
+                { name: '家庭收支表.xlsx', url: '' },
+                { name: '銀行對帳單.pdf', url: '' },
+                { name: '投資報告書.pdf', url: '' },
+                { name: '稅務申報表.pdf', url: '' }
+            ]
+        };
+
+        let announcementsData = [
+            { date: '2024-12-30', text: '晚餐聚會 18:30 @ 爸媽家', url: '' },
+            { date: '2025-01-05', text: '帳單繳費日（電費、水費、網路費）', url: '' },
+            { date: '2025-01-10', text: '小明期末考週開始，請保持安靜', url: '' }
+        ];
+
+        let calendarEventsData = [
+            { time: '14:00', text: '📚 小明補習', url: '' },
+            { time: '16:00', text: '🛒 採買年貨', url: '' },
+            { time: '18:30', text: '🍽️ 家庭聚餐', url: '' }
+        ];
+
+        let todosData = {
+            dad: [
+                { text: '繳交汽車保險費', completed: false },
+                { text: '修理廚房水龍頭', completed: true },
+                { text: '預約健康檢查', completed: false }
+            ],
+            mom: [
+                { text: '採買年貨食材', completed: false },
+                { text: '整理衣櫃換季', completed: false },
+                { text: '預約美髮沙龍', completed: true }
+            ],
+            family: [
+                { text: '規劃春節旅遊', completed: false },
+                { text: '大掃除分工安排', completed: false },
+                { text: '更新家庭保險', completed: false }
+            ]
+        };
+
+        // 初始化所有設定
+        function initializeSettings() {
+            initializeQuickLinksSettings();
+            initializeDocumentSettings();
+            initializeAnnouncementSettings();
+            initializeCalendarSettings();
+            initializeTodoSettings();
+        }
+
+        // 初始化快速連結設定
+        function initializeQuickLinksSettings() {
+            const container = document.getElementById('quickLinksSettings');
+            container.innerHTML = '';
+            
+            quickLinksData.forEach((link, index) => {
+                const linkItem = document.createElement('div');
+                linkItem.className = 'editable-item';
+                linkItem.innerHTML = `
+                    <input type="text" placeholder="連結名稱" value="${link.name}" onchange="updateQuickLink(${index}, 'name', this.value)">
+                    <input type="text" placeholder="圖示" value="${link.icon}" onchange="updateQuickLink(${index}, 'icon', this.value)" style="width: 80px;">
+                    <input type="text" placeholder="連結網址 (可選)" value="${link.url}" onchange="updateQuickLink(${index}, 'url', this.value)">
+                    <button class="delete-btn" onclick="deleteQuickLink(${index})">🗑️</button>
+                `;
+                container.appendChild(linkItem);
+            });
+        }
+
+        // 新增快速連結
+        function addQuickLink() {
+            quickLinksData.push({ name: '', icon: '🔗', url: '' });
+            initializeQuickLinksSettings();
+        }
+
+        // 更新快速連結
+        function updateQuickLink(index, field, value) {
+            quickLinksData[index][field] = value;
+        }
+
+        // 刪除快速連結
+        function deleteQuickLink(index) {
+            quickLinksData.splice(index, 1);
+            initializeQuickLinksSettings();
+        }
+
+        // 儲存快速連結設定
+        function saveQuickLinks() {
+            updateQuickLinksDisplay(quickLinksData);
+            showMessage('quickLinksMessage');
+        }
+
+        // 初始化文件設定
+        function initializeDocumentSettings() {
+            Object.keys(documentsData).forEach(category => {
+                const container = document.getElementById(`${category}Docs`);
+                container.innerHTML = '';
+                
+                documentsData[category].forEach((doc, index) => {
+                    const docItem = document.createElement('div');
+                    docItem.className = 'editable-item';
+                    docItem.innerHTML = `
+                        <input type="text" placeholder="文件名稱" value="${doc.name}" onchange="updateDocument('${category}', ${index}, 'name', this.value)">
+                        <input type="text" placeholder="文件連結 (可選)" value="${doc.url}" onchange="updateDocument('${category}', ${index}, 'url', this.value)">
+                        <button class="delete-btn" onclick="deleteDocument('${category}', ${index})">🗑️</button>
+                    `;
+                    container.appendChild(docItem);
+                });
+            });
+        }
+
+        // 新增文件
+        function addDocument(category) {
+            documentsData[category].push({ name: '', url: '' });
+            initializeDocumentSettings();
+        }
+
+        // 更新文件
+        function updateDocument(category, index, field, value) {
+            documentsData[category][index][field] = value;
+        }
+
+        // 刪除文件
+        function deleteDocument(category, index) {
+            documentsData[category].splice(index, 1);
+            initializeDocumentSettings();
+        }
+
+        // 儲存文件連結設定
+        function saveDocumentLinks() {
+            updateAllDocumentDisplay();
+            showMessage('documentMessage');
+        }
+
+        // 更新所有文件頁面顯示
+        function updateAllDocumentDisplay() {
+            const documentSections = document.querySelectorAll('#documents .section-card');
+            const categoryMapping = ['insurance', 'contract', 'school', 'finance'];
+            
+            documentSections.forEach((section, index) => {
+                const category = categoryMapping[index];
+                if (category && documentsData[category]) {
+                    const fileList = section.querySelector('.file-list');
+                    fileList.innerHTML = '';
+                    
+                    documentsData[category].forEach(doc => {
+                        if (doc.name) {
+                            const listItem = document.createElement('li');
+                            listItem.className = 'file-item';
+                            listItem.textContent = `📄 ${doc.name}`;
+                            if (doc.url) {
+                                listItem.style.cursor = 'pointer';
+                                listItem.onclick = () => window.open(doc.url, '_blank');
+                                listItem.title = '點擊開啟文件';
+                            }
+                            fileList.appendChild(listItem);
+                        }
+                    });
+                }
+            });
+        }
+
+        // 儲存照片連結設定
+        function savePhotoLinks() {
+            const familyBannerUrl = document.getElementById('familyBannerUrl').value;
+            const travelUrl = document.getElementById('travelPhotosUrl').value;
+            const lifeUrl = document.getElementById('lifePhotosUrl').value;
+            
+            // 更新首頁橫幅照片
+            updateFamilyBanner(familyBannerUrl);
+            
+            // 更新照片頁面
+            updatePhotoDisplay(travelUrl, lifeUrl);
+            
+            // 顯示成功訊息
+            showMessage('photoMessage');
+        }
+
+        // 更新首頁橫幅照片
+        function updateFamilyBanner(imageUrl) {
+            const banner = document.getElementById('familyPhotoBanner');
+            const hint = banner.querySelector('.photo-upload-hint');
+            
+            if (imageUrl) {
+                // 處理不同雲端服務的連結格式
+                const processedUrl = processCloudPhotoUrl(imageUrl);
+                
+                if (processedUrl) {
+                    banner.style.backgroundImage = `url('${processedUrl}')`;
+                    banner.style.backgroundSize = 'cover';
+                    banner.style.backgroundPosition = 'center';
+                    hint.textContent = '點擊更換家庭照片';
+                    
+                    // 移除點擊跳轉到設定的功能，改為開啟相簿
+                    banner.onclick = () => window.open(imageUrl, '_blank');
+                } else {
+                    // 如果無法處理連結，顯示提示
+                    hint.textContent = '照片連結格式不支援，請使用直接圖片連結';
+                }
+            } else {
+                // 恢復預設背景
+                banner.style.backgroundImage = '';
+                banner.style.background = 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)';
+                hint.textContent = '點擊設定家庭照片';
+                banner.onclick = () => showTab('settings');
+            }
+        }
+
+        // 處理不同雲端服務的照片連結
+        function processCloudPhotoUrl(url) {
+            // 如果是直接的圖片連結，直接返回
+            if (url.match(/\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i)) {
+                return url;
+            }
+            
+            // Google Photos 共享連結處理
+            if (url.includes('photos.google.com') || url.includes('photos.app.goo.gl')) {
+                // 提取照片 ID 並轉換為直接連結（這是簡化處理）
+                const photoId = url.match(/\/photo\/([^\/\?]+)/);
+                if (photoId) {
+                    return `https://lh3.googleusercontent.com/d/${photoId[1]}=w1200-h600-c`;
+                }
+            }
+            
+            // OneDrive 共享連結處理
+            if (url.includes('1drv.ms') || url.includes('onedrive.live.com')) {
+                // OneDrive 共享連結可以通過添加參數來獲取縮圖
+                return url.includes('?') ? `${url}&width=1200&height=600` : `${url}?width=1200&height=600`;
+            }
+            
+            // iCloud 共享相簿連結（注意：iCloud 共享相簿通常需要特殊處理）
+            if (url.includes('icloud.com/photos') || url.includes('icloud.com/sharedalbum')) {
+                // iCloud 共享相簿的直接圖片連結較難獲取，這裡返回 null 讓用戶知道需要直接圖片連結
+                return null;
+            }
+            
+            // 其他情況，嘗試直接使用（可能是已處理過的直接連結）
+            return url;
+        }
+
+        // 更新照片頁面顯示
+        function updatePhotoDisplay(travelUrl, lifeUrl) {
+            const photoSections = document.querySelectorAll('#photos .section-card');
+            
+            // 更新旅行回憶區
+            if (photoSections[0] && travelUrl) {
+                const photoGrid = photoSections[0].querySelector('.photo-grid');
+                photoGrid.style.cursor = 'pointer';
+                photoGrid.onclick = () => window.open(travelUrl, '_blank');
+                photoGrid.title = '點擊開啟相簿 (支援 iCloud、OneDrive、Google Photos)';
+                
+                // 添加連結指示
+                addPhotoLinkIndicator(photoSections[0], '🔗 開啟旅行相簿');
+            }
+            
+            // 更新生活點滴區
+            if (photoSections[1] && lifeUrl) {
+                const photoGrid = photoSections[1].querySelector('.photo-grid');
+                photoGrid.style.cursor = 'pointer';
+                photoGrid.onclick = () => window.open(lifeUrl, '_blank');
+                photoGrid.title = '點擊開啟相簿 (支援 iCloud、OneDrive、Google Photos)';
+                
+                // 添加連結指示
+                addPhotoLinkIndicator(photoSections[1], '🔗 開啟生活相簿');
+            }
+        }
+
+        // 為照片區域添加連結指示
+        function addPhotoLinkIndicator(section, text) {
+            let indicator = section.querySelector('.photo-link-indicator');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.className = 'photo-link-indicator';
+                indicator.style.cssText = `
+                    text-align: center;
+                    margin-top: 15px;
+                    padding: 10px;
+                    background: rgba(79, 70, 229, 0.1);
+                    border-radius: 8px;
+                    color: #4f46e5;
+                    font-weight: 500;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                `;
+                indicator.onmouseover = () => {
+                    indicator.style.background = 'rgba(79, 70, 229, 0.2)';
+                    indicator.style.transform = 'scale(1.02)';
+                };
+                indicator.onmouseout = () => {
+                    indicator.style.background = 'rgba(79, 70, 229, 0.1)';
+                    indicator.style.transform = 'scale(1)';
+                };
+                section.appendChild(indicator);
+            }
+            indicator.textContent = text;
+        }
+
+        // 初始化待辦設定
+        function initializeTodoSettings() {
+            Object.keys(todosData).forEach(category => {
+                const container = document.getElementById(`${category}Todos`);
+                container.innerHTML = '';
+                
+                todosData[category].forEach((todo, index) => {
+                    const todoItem = document.createElement('div');
+                    todoItem.className = 'editable-item';
+                    todoItem.innerHTML = `
+                        <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="updateTodoItem('${category}', ${index}, 'completed', this.checked)">
+                        <input type="text" placeholder="待辦事項" value="${todo.text}" onchange="updateTodoItem('${category}', ${index}, 'text', this.value)">
+                        <button class="delete-btn" onclick="deleteTodoItem('${category}', ${index})">🗑️</button>
+                    `;
+                    container.appendChild(todoItem);
+                });
+            });
+        }
+
+        // 新增待辦事項
+        function addTodoItem(category) {
+            todosData[category].push({ text: '', completed: false });
+            initializeTodoSettings();
+        }
+
+        // 更新待辦事項
+        function updateTodoItem(category, index, field, value) {
+            todosData[category][index][field] = value;
+        }
+
+        // 刪除待辦事項
+        function deleteTodoItem(category, index) {
+            todosData[category].splice(index, 1);
+            initializeTodoSettings();
+        }
+
+        // 儲存待辦清單
+        function saveTodoItems() {
+            const dadUrl = document.getElementById('dadTodoUrl').value;
+            const momUrl = document.getElementById('momTodoUrl').value;
+            const familyUrl = document.getElementById('familyTodoUrl').value;
+            
+            updateAllTodoDisplay(dadUrl, momUrl, familyUrl);
+            showMessage('todoManagementMessage');
+        }
+
+        // 更新待辦頁面顯示
+        function updateTodoDisplay(dadUrl, momUrl, familyUrl) {
+            const todoSections = document.querySelectorAll('#todos .section-card');
+            
+            // 為每個待辦區域添加連結
+            if (todoSections[0] && dadUrl) {
+                addSectionLink(todoSections[0], dadUrl, '開啟爸爸的完整待辦清單');
+            }
+            if (todoSections[1] && momUrl) {
+                addSectionLink(todoSections[1], momUrl, '開啟媽媽的完整待辦清單');
+            }
+            if (todoSections[2] && familyUrl) {
+                addSectionLink(todoSections[2], familyUrl, '開啟家庭共用待辦清單');
+            }
+        }
+
+        // 為區域添加連結
+        function addSectionLink(section, url, title) {
+            // 檢查是否已有連結按鈕
+            let linkBtn = section.querySelector('.section-link-btn');
+            if (!linkBtn) {
+                linkBtn = document.createElement('button');
+                linkBtn.className = 'section-link-btn';
+                linkBtn.style.cssText = `
+                    background: #4f46e5;
+                    color: white;
+                    border: none;
+                    padding: 8px 16px;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
+                    cursor: pointer;
+                    margin-top: 15px;
+                    transition: background 0.3s ease;
+                `;
+                linkBtn.onmouseover = () => linkBtn.style.background = '#3730a3';
+                linkBtn.onmouseout = () => linkBtn.style.background = '#4f46e5';
+                section.appendChild(linkBtn);
+            }
+            linkBtn.textContent = '🔗 開啟完整清單';
+            linkBtn.title = title;
+            linkBtn.onclick = () => window.open(url, '_blank');
+        }
+
+        // 儲存財務連結設定
+        function saveFinanceLinks() {
+            const budgetUrl = document.getElementById('budgetUrl').value;
+            const bankUrl = document.getElementById('bankUrl').value;
+            const investUrl = document.getElementById('investUrl').value;
+            const expenseUrl = document.getElementById('expenseUrl').value;
+            
+            // 更新財務頁面
+            updateFinanceDisplay(budgetUrl, bankUrl, investUrl, expenseUrl);
+            
+            // 顯示成功訊息
+            showMessage('financeMessage');
+        }
+
+        // 更新財務頁面顯示
+        function updateFinanceDisplay(budgetUrl, bankUrl, investUrl, expenseUrl) {
+            const financeSection = document.getElementById('finance');
+            const financeSections = financeSection.querySelectorAll('.section-card');
+            
+            // 為收支總覽添加連結
+            if (financeSections[0] && budgetUrl) {
+                addSectionLink(financeSections[0], budgetUrl, '開啟完整收支表');
+            }
+            
+            // 為支出分類添加連結
+            if (financeSections[1] && expenseUrl) {
+                addSectionLink(financeSections[1], expenseUrl, '開啟記帳軟體');
+            }
+            
+            // 為儲蓄目標添加連結
+            if (financeSections[2]) {
+                if (bankUrl) {
+                    addSectionLink(financeSections[2], bankUrl, '開啟銀行帳戶');
+                } else if (investUrl) {
+                    addSectionLink(financeSections[2], investUrl, '開啟投資帳戶');
+                }
+            }
+        }
+
+        // 更新首頁快速連結顯示
+        function updateQuickLinksDisplay(links) {
+            const linkGrid = document.querySelector('.link-grid');
+            linkGrid.innerHTML = '';
+            
+            links.forEach((link, index) => {
+                const linkElement = document.createElement('div');
+                linkElement.className = 'quick-link';
+                
+                if (link.url) {
+                    linkElement.onclick = () => window.open(link.url, '_blank');
+                } else {
+                    // 如果沒有外部連結，就導向內部分區
+                    const internalLinks = {
+                        '財務總表': 'finance',
+                        '旅行照片': 'photos',
+                        '保險文件': 'documents',
+                        '待辦事項': 'todos'
+                    };
+                    const section = internalLinks[link.name];
+                    if (section) {
+                        linkElement.onclick = () => openLink(section);
+                    }
+                }
+                
+                linkElement.innerHTML = `
+                    <div class="quick-link-icon">${link.icon}</div>
+                    <div class="quick-link-text">${link.name}</div>
+                `;
+                
+                linkGrid.appendChild(linkElement);
+            });
+        }
+
+        // 初始化公告設定
+        function initializeAnnouncementSettings() {
+            const container = document.getElementById('announcementSettings');
+            container.innerHTML = '';
+            
+            announcementsData.forEach((announcement, index) => {
+                const announcementItem = document.createElement('div');
+                announcementItem.className = 'announcement-item-editable';
+                announcementItem.innerHTML = `
+                    <input type="date" value="${announcement.date}" onchange="updateAnnouncement(${index}, 'date', this.value)">
+                    <input type="text" placeholder="公告內容" value="${announcement.text}" onchange="updateAnnouncement(${index}, 'text', this.value)">
+                    <input type="text" placeholder="相關連結 (可選)" value="${announcement.url}" onchange="updateAnnouncement(${index}, 'url', this.value)">
+                    <div class="item-controls">
+                        <button class="delete-btn" onclick="deleteAnnouncement(${index})">🗑️ 刪除</button>
+                    </div>
+                `;
+                container.appendChild(announcementItem);
+            });
+        }
+
+        // 新增公告
+        function addAnnouncement() {
+            const today = new Date().toISOString().split('T')[0];
+            announcementsData.push({ date: today, text: '', url: '' });
+            initializeAnnouncementSettings();
+        }
+
+        // 更新公告
+        function updateAnnouncement(index, field, value) {
+            announcementsData[index][field] = value;
+        }
+
+        // 刪除公告
+        function deleteAnnouncement(index) {
+            announcementsData.splice(index, 1);
+            initializeAnnouncementSettings();
+        }
+
+        // 儲存公告設定
+        function saveAnnouncements() {
+            updateAnnouncementsDisplay(announcementsData);
+            showMessage('announcementMessage');
+        }
+
+        // 初始化行事曆設定
+        function initializeCalendarSettings() {
+            const container = document.getElementById('calendarSettings');
+            container.innerHTML = '';
+            
+            calendarEventsData.forEach((event, index) => {
+                const eventItem = document.createElement('div');
+                eventItem.className = 'calendar-event-item';
+                eventItem.innerHTML = `
+                    <input type="time" value="${event.time}" onchange="updateCalendarEvent(${index}, 'time', this.value)">
+                    <input type="text" placeholder="行程內容" value="${event.text}" onchange="updateCalendarEvent(${index}, 'text', this.value)">
+                    <input type="text" placeholder="相關連結 (可選)" value="${event.url}" onchange="updateCalendarEvent(${index}, 'url', this.value)">
+                    <div class="item-controls">
+                        <button class="delete-btn" onclick="deleteCalendarEvent(${index})">🗑️ 刪除</button>
+                    </div>
+                `;
+                container.appendChild(eventItem);
+            });
+        }
+
+        // 新增行事曆事件
+        function addCalendarEvent() {
+            calendarEventsData.push({ time: '09:00', text: '', url: '' });
+            initializeCalendarSettings();
+        }
+
+        // 更新行事曆事件
+        function updateCalendarEvent(index, field, value) {
+            calendarEventsData[index][field] = value;
+        }
+
+        // 刪除行事曆事件
+        function deleteCalendarEvent(index) {
+            calendarEventsData.splice(index, 1);
+            initializeCalendarSettings();
+        }
+
+        // 儲存行事曆事件
+        function saveCalendarEvents() {
+            updateCalendarDisplay(calendarEventsData);
+            showMessage('calendarMessage');
+        }
+
+        // 更新首頁公告顯示
+        function updateAnnouncementsDisplay(announcements) {
+            const announcementCard = document.querySelector('.announcement');
+            const cardContent = announcementCard.querySelector('.card-header').nextElementSibling;
+            
+            // 清空現有公告
+            while (cardContent.nextElementSibling) {
+                cardContent.nextElementSibling.remove();
+            }
+            
+            // 添加新公告
+            announcements.forEach(ann => {
+                if (ann.text) {
+                    const announcementItem = document.createElement('div');
+                    announcementItem.className = 'announcement-item';
+                    
+                    const formattedDate = new Date(ann.date).toLocaleDateString('zh-TW', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                    }).replace(/\//g, '/');
+                    
+                    announcementItem.innerHTML = `
+                        <div class="announcement-date">${formattedDate}</div>
+                        <div class="announcement-text">${ann.text}</div>
+                    `;
+                    
+                    if (ann.url) {
+                        announcementItem.style.cursor = 'pointer';
+                        announcementItem.onclick = () => window.open(ann.url, '_blank');
+                        announcementItem.title = '點擊開啟相關連結';
+                    }
+                    
+                    announcementCard.appendChild(announcementItem);
+                }
+            });
+        }
+
+        // 更新首頁行事曆顯示
+        function updateCalendarDisplay(events) {
+            const calendarEvents = document.querySelector('.calendar-events');
+            calendarEvents.innerHTML = '';
+            
+            events.forEach(event => {
+                if (event.text) {
+                    const eventItem = document.createElement('div');
+                    eventItem.className = 'event-item';
+                    eventItem.textContent = `${event.text} ${event.time}`;
+                    
+                    if (event.url) {
+                        eventItem.style.cursor = 'pointer';
+                        eventItem.onclick = () => window.open(event.url, '_blank');
+                        eventItem.title = '點擊開啟相關連結';
+                    }
+                    
+                    calendarEvents.appendChild(eventItem);
+                }
+            });
+        }
+
+        // 更新所有待辦頁面顯示
+        function updateAllTodoDisplay(dadUrl, momUrl, familyUrl) {
+            const todoSections = document.querySelectorAll('#todos .section-card');
+            const categories = ['dad', 'mom', 'family'];
+            const urls = [dadUrl, momUrl, familyUrl];
+            
+            todoSections.forEach((section, index) => {
+                const category = categories[index];
+                const url = urls[index];
+                
+                // 清空現有待辦
+                const existingTodos = section.querySelectorAll('.todo-item');
+                existingTodos.forEach(todo => todo.remove());
+                
+                // 添加新待辦
+                todosData[category].forEach(todo => {
+                    if (todo.text) {
+                        const todoItem = document.createElement('div');
+                        todoItem.className = 'todo-item';
+                        todoItem.innerHTML = `
+                            <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+                            <span class="todo-text ${todo.completed ? 'completed' : ''}">${todo.text}</span>
+                        `;
+                        section.appendChild(todoItem);
+                    }
+                });
+                
+                // 添加外部連結按鈕
+                if (url) {
+                    let linkBtn = section.querySelector('.section-link-btn');
+                    if (!linkBtn) {
+                        linkBtn = document.createElement('button');
+                        linkBtn.className = 'section-link-btn';
+                        linkBtn.style.cssText = `
+                            background: #4f46e5;
+                            color: white;
+                            border: none;
+                            padding: 8px 16px;
+                            border-radius: 6px;
+                            font-size: 0.9rem;
+                            cursor: pointer;
+                            margin-top: 15px;
+                            transition: background 0.3s ease;
+                        `;
+                        linkBtn.onmouseover = () => linkBtn.style.background = '#3730a3';
+                        linkBtn.onmouseout = () => linkBtn.style.background = '#4f46e5';
+                        section.appendChild(linkBtn);
+                    }
+                    linkBtn.textContent = '🔗 開啟完整清單';
+                    linkBtn.onclick = () => window.open(url, '_blank');
+                }
+            });
+        }
+
+        // 儲存外觀設定
+        function saveAppearance() {
+            const familyName = document.getElementById('familyName').value;
+            const subtitle = document.getElementById('subtitle').value;
+            const themeColor = document.getElementById('themeColor').value;
+            
+            // 更新標題
+            document.querySelector('.header h1').textContent = `🏠 ${familyName}`;
+            document.querySelector('.header p').textContent = subtitle;
+            
+            // 更新主題色彩
+            updateThemeColor(themeColor);
+            
+            // 顯示成功訊息
+            showMessage('appearanceMessage');
+        }
+
+        // 更新主題色彩
+        function updateThemeColor(color) {
+            const root = document.documentElement;
+            const themes = {
+                purple: {
+                    primary: '#4f46e5',
+                    secondary: '#7c3aed',
+                    bg1: '#667eea',
+                    bg2: '#764ba2'
+                },
+                blue: {
+                    primary: '#2563eb',
+                    secondary: '#3b82f6',
+                    bg1: '#3b82f6',
+                    bg2: '#1d4ed8'
+                },
+                green: {
+                    primary: '#059669',
+                    secondary: '#10b981',
+                    bg1: '#10b981',
+                    bg2: '#047857'
+                },
+                orange: {
+                    primary: '#ea580c',
+                    secondary: '#f97316',
+                    bg1: '#f97316',
+                    bg2: '#ea580c'
+                }
+            };
+            
+            const theme = themes[color];
+            if (theme) {
+                // 更新 CSS 變數或直接修改樣式
+                document.querySelector('.header').style.background = 
+                    `linear-gradient(135deg, ${theme.primary} 0%, ${theme.secondary} 100%)`;
+                document.querySelector('body').style.background = 
+                    `linear-gradient(135deg, ${theme.bg1} 0%, ${theme.bg2} 100%)`;
+                
+                // 更新按鈕顏色
+                const saveButtons = document.querySelectorAll('.save-btn');
+                saveButtons.forEach(btn => {
+                    btn.style.background = `linear-gradient(135deg, ${theme.primary} 0%, ${theme.secondary} 100%)`;
+                });
+            }
+        }
+
+        // 顯示成功訊息
+        function showMessage(messageId) {
+            const message = document.getElementById(messageId);
+            message.style.display = 'block';
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+
+        // 待辦事項勾選功能
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'checkbox' && e.target.classList.contains('todo-checkbox')) {
+                const todoText = e.target.nextElementSibling;
+                if (e.target.checked) {
+                    todoText.classList.add('completed');
+                } else {
+                    todoText.classList.remove('completed');
+                }
+            }
+        });
+
+        // 照片點擊效果
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('photo-item')) {
+                e.target.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    e.target.style.transform = 'scale(1.05)';
+                }, 100);
+                setTimeout(() => {
+                    e.target.style.transform = 'scale(1)';
+                }, 200);
+            }
+        });
+
+        // 上傳家庭照片功能
+        function uploadFamilyPhoto() {
+            document.getElementById('familyPhotoInput').click();
+        }
+
+        // 處理家庭照片上傳
+        function handleFamilyPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageUrl = e.target.result;
+                    updateFamilyBannerWithImage(imageUrl);
+                    
+                    // 儲存到 localStorage
+                    localStorage.setItem('familyBannerImage', imageUrl);
+                    
+                    // 顯示成功提示
+                    showUploadSuccess();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 更新橫幅照片
+        function updateFamilyBannerWithImage(imageUrl) {
+            const banner = document.getElementById('familyPhotoBanner');
+            const hint = banner.querySelector('.photo-upload-hint');
+            
+            banner.style.backgroundImage = `url('${imageUrl}')`;
+            banner.style.backgroundSize = 'cover';
+            banner.style.backgroundPosition = 'center';
+            banner.style.backgroundRepeat = 'no-repeat';
+            
+            hint.textContent = '點擊更換家庭照片';
+            hint.style.opacity = '0';
+            
+            // 滑鼠懸停時顯示提示
+            banner.onmouseenter = () => {
+                hint.style.opacity = '1';
+            };
+            banner.onmouseleave = () => {
+                hint.style.opacity = '0';
+            };
+        }
+
+        // 顯示上傳成功提示
+        function showUploadSuccess() {
+            const successDiv = document.createElement('div');
+            successDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #10b981;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+                z-index: 1000;
+                font-weight: 500;
+                animation: slideIn 0.3s ease;
+            `;
+            successDiv.textContent = '✅ 家庭照片已更新！';
+            
+            // 添加動畫
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+                style.remove();
+            }, 3000);
+        }
+
+        // 載入儲存的家庭照片
+        function loadSavedFamilyPhoto() {
+            const savedImage = localStorage.getItem('familyBannerImage');
+            if (savedImage) {
+                updateFamilyBannerWithImage(savedImage);
+            }
+        }
+
+        // 頁面載入時初始化所有設定
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSettings();
+            updateQuickLinksDisplay(quickLinksData);
+            updateAllDocumentDisplay();
+            updateAnnouncementsDisplay(announcementsData);
+            updateCalendarDisplay(calendarEventsData);
+            updateAllTodoDisplay('', '', '');
+            loadSavedFamilyPhoto(); // 載入儲存的家庭照片
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9814eb52c5fa4a0d',t:'MTc1ODI0MTI0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
