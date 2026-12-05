@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>日本來回機票智慧查詢系統 v7.6｜混搭航空（去程／回程不同航空）最佳＆最省精算版</title>
-  <meta name="description" content="支援去程與回程不同航空公司混搭精算（最佳混搭建議、最省混搭建議）、廉航去/回/來回行李分段加購、全航空搜尋加入評估與 5～8 人團體總預算精算。" />
+  <title>日本來回機票智慧查詢系統 v7.7｜雙向拖曳時段滑桿・一鍵匯出 PDF 報告版</title>
+  <meta name="description" content="支援去回程時段指示條雙向拖曳滑桿（與上方時間選單即時雙向連動）、一鍵匯出最佳與最省建議 PDF 報告、混搭不同航空精算與 5～8 人團體預算評估。" />
   <style>
     :root {
       --bg-page: #f4f8fc;
@@ -125,6 +125,20 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+    }
+
+    .btn-pdf-top {
+      background: #ffffff;
+      color: #0369a1;
+      border: 1.5px solid #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
     .mode-banner { max-width: 1460px; margin: 14px auto 0; padding: 0 16px; }
@@ -412,6 +426,88 @@
       border-color: #0d9488;
     }
 
+    /* Interactive Draggable Dual-Handle Range Slider */
+    .range-slider-wrap {
+      position: relative;
+      height: 36px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .range-track-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .range-track-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, var(--sky-500), var(--teal-600));
+      border-radius: 999px;
+      cursor: grab;
+    }
+
+    .range-track-fill:active {
+      cursor: grabbing;
+    }
+
+    .range-thumb {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      background: #ffffff;
+      border: 3px solid var(--teal-600);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      cursor: grab;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .range-thumb::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal-600);
+    }
+
+    .range-thumb.start-thumb {
+      border-color: var(--sky-600);
+    }
+    .range-thumb.start-thumb::after {
+      background: var(--sky-600);
+    }
+
+    .range-thumb:hover, .range-thumb.dragging {
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+      cursor: grabbing;
+    }
+
+    .slider-hint {
+      font-size: 0.7rem;
+      color: var(--sky-700);
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     /* Mix-and-Match Section Styles */
     .mix-section-card {
       background: linear-gradient(180deg, #eef2ff 0%, #ffffff 35%);
@@ -645,29 +741,12 @@
       border-color: var(--teal-600);
     }
 
-    .timeline-bar {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      position: relative;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-
-    .timeline-fill {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: linear-gradient(90deg, var(--sky-500), var(--teal-600));
-      border-radius: 999px;
-    }
-
     .timeline-ticks {
       display: flex;
       justify-content: space-between;
       font-size: 0.68rem;
       color: var(--text-muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
@@ -839,6 +918,22 @@
       min-height: 42px;
     }
 
+    .btn-rose {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      min-height: 42px;
+    }
+
     .btn-cta-full {
       width: 100%;
       margin-top: 14px;
@@ -946,6 +1041,43 @@
     }
 
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print / PDF Stylesheet */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #ffffff !important; color: #0f172a !important; font-size: 11pt; }
+      .topbar, .mode-banner, aside.sidebar-sticky, #manualQuoteSection, .btn-primary, .btn-secondary, .btn-indigo, .btn-teal, .btn-rose, .mobile-env-bar, .toast, #sortOrder {
+        display: none !important;
+      }
+      .app-container {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .workspace {
+        display: block !important;
+      }
+      .card, .mix-section-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin-bottom: 14px !important;
+        break-inside: avoid;
+      }
+      .print-report-header {
+        display: block !important;
+        border-bottom: 2px solid #0284c7;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      .rec-grid, .mix-grid, .pro-analysis-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+      }
+    }
+
+    .print-report-header {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -954,18 +1086,25 @@
     👉 請點擊畫面右上角或右下角 <strong>「•••」或分享鈕 [↑] → 選擇「在 Safari 中開啟」</strong>（或直接開啟您的 <strong>GitHub Pages 網址</strong>）。
   </div>
 
+  <!-- Print-only formal PDF header -->
+  <div class="print-report-header" id="printReportHeader">
+    <h1 style="font-size: 16pt; color: #0369a1; margin-bottom: 4px;">✈️ 日本來回機票決策建議報告（最佳建議・最省建議・混搭精算）</h1>
+    <div id="printReportMeta" style="font-size: 10pt; color: #334155;"></div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-icon">✈️</div>
         <div>
-          <h1>日本來回機票智慧查詢系統 v7.6｜混搭航空（不同航空）最佳＆最省精算版</h1>
-          <p>支援「去程／回程不同航空混搭」雙方案建議・廉航去/回行李分段加購・5～8人精算</p>
+          <h1>日本來回機票智慧查詢系統 v7.7｜雙向拖曳時段滑桿・匯出 PDF 報告版</h1>
+          <p>時段指示條可直接左右拖曳與下拉選單即時連動・支援一鍵匯出完整 PDF 建議報告</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn-ghost-light" onclick="regenerateCurrentRouteQuotes()">🔄 重整參考行情</button>
+        <button type="button" class="btn-pdf-top" onclick="exportSuggestionPdf()">📄 匯出建議 PDF 報告</button>
         <button type="button" class="btn-ghost-light" onclick="copyLineSummary()">📋 複製 LINE 摘要</button>
+        <button type="button" class="btn-ghost-light" onclick="regenerateCurrentRouteQuotes()">🔄 重整參考行情</button>
       </div>
     </div>
   </header>
@@ -975,7 +1114,7 @@
       <div class="mode-bar-top">
         <div class="mode-bar-title">
           <span>⚡ 一按鍵智慧方案查詢：</span>
-          <span class="badge badge-sky" id="activeStrategyBadge">目前模式：🏆 最佳方案</span>
+          <span class="badge badge-sky" id="activeStrategyBadge">目前模式：🏆 同航空最佳方案</span>
           <span class="badge badge-teal" id="activeBaggageBadge">行李：🔄 來回皆託運 20kg+</span>
         </div>
         <span style="font-size: 0.77rem; color: var(--text-muted);" id="spotlightRouteMeta">桃園 TPE ⇄ 大阪 KIX・2027/06/17 出發（6天5夜）・6人</span>
@@ -1003,14 +1142,14 @@
       <div class="spotlight-box" id="spotlightBox">
         <div id="spotlightContent"></div>
         <div class="spotlight-actions">
+          <button type="button" class="btn-rose" onclick="exportSuggestionPdf()">
+            📄 一鍵匯出「最佳＆最省建議」PDF 檔案
+          </button>
           <a id="spotlightGoogleBtn" href="https://www.google.com/travel/flights?hl=zh-TW&curr=TWD" target="_blank" rel="noopener noreferrer" class="btn-primary">
             🌐 前往 Google Flights 查即時票價 ↗
           </a>
           <a id="spotlightSkyBtn" href="https://www.skyscanner.com.tw/" target="_blank" rel="noopener noreferrer" class="btn-teal">
             🔎 前往 Skyscanner 比價查詢 ↗
-          </a>
-          <a href="#mixAirlineSection" class="btn-indigo">
-            🔀 查看「去／回不同航空」混搭最佳＆最省建議
           </a>
         </div>
       </div>
@@ -1148,6 +1287,7 @@
           </div>
         </div>
 
+        <!-- OUTBOUND INTERACTIVE DRAGGABLE SLIDER -->
         <div class="time-block">
           <div class="time-block-head">
             <span>🛫 去程起飛時段偏好（台灣時間）</span>
@@ -1180,10 +1320,21 @@
               </select>
             </div>
           </div>
-          <div class="timeline-bar"><div class="timeline-fill" id="outTimelineFill" style="left:25%; width:25%;"></div></div>
+
+          <div class="range-slider-wrap" id="outSliderTrack">
+            <div class="range-track-bg">
+              <div class="range-track-fill" id="outTimelineFill" style="left:25%; width:25%;"></div>
+            </div>
+            <div class="range-thumb start-thumb" id="outThumbStart" style="left:25%;" title="左右拖曳調整去程最早起飛"></div>
+            <div class="range-thumb end-thumb" id="outThumbEnd" style="left:50%;" title="左右拖曳調整去程最晚起飛"></div>
+          </div>
           <div class="timeline-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+          <div class="slider-hint">
+            <span>👆 左右拖曳圓點或中間色條，上方時間即時連動</span>
+          </div>
         </div>
 
+        <!-- RETURN INTERACTIVE DRAGGABLE SLIDER -->
         <div class="time-block">
           <div class="time-block-head">
             <span>🛬 回程起飛時段偏好（日本時間）</span>
@@ -1216,8 +1367,18 @@
               </select>
             </div>
           </div>
-          <div class="timeline-bar"><div class="timeline-fill" id="retTimelineFill" style="left:66.6%; width:25%;"></div></div>
+
+          <div class="range-slider-wrap" id="retSliderTrack">
+            <div class="range-track-bg">
+              <div class="range-track-fill" id="retTimelineFill" style="left:66.6%; width:25%;"></div>
+            </div>
+            <div class="range-thumb start-thumb" id="retThumbStart" style="left:66.6%;" title="左右拖曳調整回程最早起飛"></div>
+            <div class="range-thumb end-thumb" id="retThumbEnd" style="left:91.6%;" title="左右拖曳調整回程最晚起飛"></div>
+          </div>
           <div class="timeline-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+          <div class="slider-hint">
+            <span>👆 左右拖曳圓點或中間色條，上方時間即時連動</span>
+          </div>
         </div>
 
         <button type="button" class="btn-primary btn-cta-full" onclick="applyConditionsAndShowRecommendations()">
@@ -1255,15 +1416,17 @@
     </aside>
 
     <div class="workspace">
-      <!-- NEW DEDICATED SECTION: MIX-AND-MATCH DIFFERENT AIRLINES (OUTBOUND != RETURN) -->
       <section class="mix-section-card" id="mixAirlineSection">
         <div class="card-header" style="border-bottom-color: #c7d2fe;">
           <div class="card-title" style="color: var(--indigo-700);">🔀 另一種最佳選擇：去程與回程「不同航空公司」混搭精算（<span id="mixPaxTitle">6</span> 人）</div>
-          <span class="badge badge-indigo">突破單一航空時刻限制・兩段分開開票</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge badge-indigo">兩段分開開票</span>
+            <button type="button" class="btn-rose btn-sm" onclick="exportSuggestionPdf()">📄 匯出 PDF 建議書</button>
+          </div>
         </div>
 
         <div class="source-disclaimer" style="background: #ffffff; border-color: #c7d2fe;">
-          <span>💡 <strong>混搭開票原理：</strong>傳統航空或廉航常出現「去程班機時間好、但回程太早」或「去程某家促銷、回程另一家更便宜」。系統自動將所有候選航班拆分為「單程去程」與「單程回程」，交叉配對出<strong>去回不同航空</strong>的最佳組合與最省組合（含各自單程託運精算）。</span>
+          <span>💡 <strong>混搭開票原理：</strong>系統自動將所有候選航班拆分為「單程去程」與「單程回程」，交叉配對出<strong>去回不同航空</strong>的最佳組合與最省組合（含各自單程託運精算）。</span>
         </div>
 
         <div class="mix-grid" id="mixRecommendationCards"></div>
@@ -1272,7 +1435,10 @@
       <section class="card" id="decisionSection">
         <div class="card-header">
           <div class="card-title">🎯 3. 同航空公司來回：最佳・最省・奢華三方案看板（<span id="recPaxTitle">6</span> 人精算）</div>
-          <span class="badge badge-amber" id="flightCountBadge">目前共 0 筆報價</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge badge-amber" id="flightCountBadge">目前共 0 筆報價</span>
+            <button type="button" class="btn-rose btn-sm" onclick="exportSuggestionPdf()">📄 匯出 PDF 報告</button>
+          </div>
         </div>
 
         <div class="source-disclaimer">
@@ -1502,8 +1668,8 @@
       }
     })();
 
-    const STORAGE_KEY = 'jp_flight_portal_v7_6_routes';
-    const STATE_KEY = 'jp_flight_portal_v7_6_state';
+    const STORAGE_KEY = 'jp_flight_portal_v7_7_routes';
+    const STATE_KEY = 'jp_flight_portal_v7_7_state';
 
     const AIRPORT_NAMES = {
       TPE: '桃園 TPE', TSA: '松山 TSA', RMQ: '台中 RMQ', KHH: '高雄 KHH',
@@ -1781,6 +1947,143 @@
       return String(name || '').replace(/\(.*?\)/g, '').trim();
     }
 
+    // INTERACTIVE DUAL-HANDLE DRAGGABLE SLIDER ENGINE
+    function initDraggableSlider(prefix) {
+      const track = document.getElementById(`${prefix}SliderTrack`);
+      const fill = document.getElementById(`${prefix}TimelineFill`);
+      const thumbStart = document.getElementById(`${prefix}ThumbStart`);
+      const thumbEnd = document.getElementById(`${prefix}ThumbEnd`);
+      if (!track || !fill || !thumbStart || !thumbEnd) return;
+
+      let dragMode = null; // 'start' | 'end' | 'range'
+      let dragStartClientX = 0;
+      let initialStartH = 0;
+      let initialEndH = 0;
+
+      function clientXToHour(clientX) {
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        return Math.round(ratio * 24);
+      }
+
+      function applyDragValues(newS, newE) {
+        const s = Math.max(0, Math.min(24, newS));
+        const e = Math.max(0, Math.min(24, newE));
+        if (prefix === 'out') {
+          appState.outStart = s;
+          appState.outEnd = e;
+          document.getElementById('outStartHour').value = s;
+          document.getElementById('outEndHour').value = e;
+        } else {
+          appState.retStart = s;
+          appState.retEnd = e;
+          document.getElementById('retStartHour').value = s;
+          document.getElementById('retEndHour').value = e;
+        }
+        updateTimeline(prefix, s, e);
+        renderPresetButtonsOnly();
+      }
+
+      function onPointerMove(e) {
+        if (!dragMode) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        if (dragMode === 'start') {
+          const h = clientXToHour(clientX);
+          const curEnd = prefix === 'out' ? appState.outEnd : appState.retEnd;
+          if (h <= curEnd) {
+            applyDragValues(h, curEnd);
+          } else {
+            applyDragValues(curEnd, h);
+          }
+        } else if (dragMode === 'end') {
+          const h = clientXToHour(clientX);
+          const curStart = prefix === 'out' ? appState.outStart : appState.retStart;
+          if (h >= curStart) {
+            applyDragValues(curStart, h);
+          } else {
+            applyDragValues(h, curStart);
+          }
+        } else if (dragMode === 'range') {
+          const rect = track.getBoundingClientRect();
+          const deltaHours = Math.round(((clientX - dragStartClientX) / Math.max(1, rect.width)) * 24);
+          const span = initialEndH - initialStartH;
+          let nextS = initialStartH + deltaHours;
+          let nextE = initialEndH + deltaHours;
+          if (nextS < 0) {
+            nextS = 0;
+            nextE = span;
+          }
+          if (nextE > 24) {
+            nextE = 24;
+            nextS = 24 - span;
+          }
+          applyDragValues(nextS, nextE);
+        }
+      }
+
+      function onPointerUp() {
+        if (!dragMode) return;
+        dragMode = null;
+        thumbStart.classList.remove('dragging');
+        thumbEnd.classList.remove('dragging');
+        persist();
+        updatePortalLinks();
+        renderAll();
+      }
+
+      thumbStart.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        dragMode = 'start';
+        thumbStart.classList.add('dragging');
+        if (thumbStart.setPointerCapture) thumbStart.setPointerCapture(e.pointerId);
+      });
+
+      thumbEnd.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        dragMode = 'end';
+        thumbEnd.classList.add('dragging');
+        if (thumbEnd.setPointerCapture) thumbEnd.setPointerCapture(e.pointerId);
+      });
+
+      fill.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        dragMode = 'range';
+        dragStartClientX = e.clientX;
+        initialStartH = prefix === 'out' ? Math.min(appState.outStart, appState.outEnd) : Math.min(appState.retStart, appState.retEnd);
+        initialEndH = prefix === 'out' ? Math.max(appState.outStart, appState.outEnd) : Math.max(appState.retStart, appState.retEnd);
+        if (fill.setPointerCapture) fill.setPointerCapture(e.pointerId);
+      });
+
+      track.addEventListener('pointerdown', (e) => {
+        if (e.target === thumbStart || e.target === thumbEnd || e.target === fill) return;
+        const clickH = clientXToHour(e.clientX);
+        const curS = prefix === 'out' ? Math.min(appState.outStart, appState.outEnd) : Math.min(appState.retStart, appState.retEnd);
+        const curE = prefix === 'out' ? Math.max(appState.outStart, appState.outEnd) : Math.max(appState.retStart, appState.retEnd);
+        if (Math.abs(clickH - curS) <= Math.abs(clickH - curE)) {
+          dragMode = 'start';
+          applyDragValues(clickH, curE);
+        } else {
+          dragMode = 'end';
+          applyDragValues(curS, clickH);
+        }
+      });
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+    }
+
+    function renderPresetButtonsOnly() {
+      document.getElementById('outPresets').innerHTML = TIME_PRESETS.out.map(p => {
+        const active = appState.outStart === p.start && appState.outEnd === p.end ? 'active' : '';
+        return `<button type="button" class="preset-btn ${active}" onclick="applyTimePreset('out', ${p.start}, ${p.end})">${p.label}</button>`;
+      }).join('');
+
+      document.getElementById('retPresets').innerHTML = TIME_PRESETS.ret.map(p => {
+        const active = appState.retStart === p.start && appState.retEnd === p.end ? 'active' : '';
+        return `<button type="button" class="preset-btn ${active}" onclick="applyTimePreset('ret', ${p.start}, ${p.end})">${p.label}</button>`;
+      }).join('');
+    }
+
     function regenerateCurrentRouteQuotes() {
       setActiveFlights(buildBenchmarkQuotesForRoute(appState.origin, appState.dest));
       persist();
@@ -1849,6 +2152,21 @@
       syncControlsFromState();
       renderAll();
       showToast(`已切換廉航行李方案：${BAGGAGE_PLAN_LABELS[plan]}`);
+    }
+
+    // EXPORT PDF REPORT (Browser Print-to-PDF optimized layout)
+    function exportSuggestionPdf() {
+      const totalDays = Math.max(1, parseInt(appState.tripDays, 10) || 1);
+      const nights = Math.max(0, totalDays - 1);
+      const routeLabel = `${AIRPORT_NAMES[appState.origin] || appState.origin} ⇄ ${AIRPORT_NAMES[appState.dest] || appState.dest}`;
+      const metaEl = document.getElementById('printReportMeta');
+      if (metaEl) {
+        metaEl.innerHTML = `<strong>航線：</strong>${routeLabel} ｜ <strong>日期：</strong>${appState.departDate} ～ ${appState.returnDate}（${totalDays}天${nights}夜） ｜ <strong>人數：</strong>${appState.pax} 人 ｜ <strong>行李設定：</strong>${BAGGAGE_PLAN_LABELS[appState.baggagePlan]}`;
+      }
+      showToast('📄 正在開啟 PDF 建議報告列印／存檔視窗...');
+      setTimeout(() => {
+        window.print();
+      }, 250);
     }
 
     // AIRLINE SEARCH & INSTANT ADD LOGIC
@@ -2071,16 +2389,7 @@
         return `<button type="button" class="pax-pill ${active}" onclick="setPax(${n})">${n}人</button>`;
       }).join('');
 
-      document.getElementById('outPresets').innerHTML = TIME_PRESETS.out.map(p => {
-        const active = appState.outStart === p.start && appState.outEnd === p.end ? 'active' : '';
-        return `<button type="button" class="preset-btn ${active}" onclick="applyTimePreset('out', ${p.start}, ${p.end})">${p.label}</button>`;
-      }).join('');
-
-      document.getElementById('retPresets').innerHTML = TIME_PRESETS.ret.map(p => {
-        const active = appState.retStart === p.start && appState.retEnd === p.end ? 'active' : '';
-        return `<button type="button" class="preset-btn ${active}" onclick="applyTimePreset('ret', ${p.start}, ${p.end})">${p.label}</button>`;
-      }).join('');
-
+      renderPresetButtonsOnly();
       renderAirlineSearchResults();
     }
 
@@ -2191,9 +2500,14 @@
       const s = Math.min(startH, endH);
       const e = Math.max(startH, endH);
       const leftPct = (s / 24) * 100;
-      const widthPct = Math.max(4, ((e - s) / 24) * 100);
+      const rightPct = (e / 24) * 100;
+      const widthPct = Math.max(0, rightPct - leftPct);
       document.getElementById(`${prefix}TimelineFill`).style.left = `${leftPct}%`;
       document.getElementById(`${prefix}TimelineFill`).style.width = `${widthPct}%`;
+      const thumbStart = document.getElementById(`${prefix}ThumbStart`);
+      const thumbEnd = document.getElementById(`${prefix}ThumbEnd`);
+      if (thumbStart) thumbStart.style.left = `${leftPct}%`;
+      if (thumbEnd) thumbEnd.style.left = `${rightPct}%`;
       document.getElementById(`${prefix}WindowLabel`).textContent =
         `${String(s).padStart(2, '0')}:00 - ${String(e).padStart(2, '0')}:00`;
     }
@@ -2353,10 +2667,16 @@
     }
 
     function onTimeWindowChange() {
-      appState.outStart = parseInt(document.getElementById('outStartHour').value, 10);
-      appState.outEnd = parseInt(document.getElementById('outEndHour').value, 10);
-      appState.retStart = parseInt(document.getElementById('retStartHour').value, 10);
-      appState.retEnd = parseInt(document.getElementById('retEndHour').value, 10);
+      let os = parseInt(document.getElementById('outStartHour').value, 10);
+      let oe = parseInt(document.getElementById('outEndHour').value, 10);
+      let rs = parseInt(document.getElementById('retStartHour').value, 10);
+      let reVal = parseInt(document.getElementById('retEndHour').value, 10);
+      if (os > oe) [os, oe] = [oe, os];
+      if (rs > reVal) [rs, reVal] = [reVal, rs];
+      appState.outStart = os;
+      appState.outEnd = oe;
+      appState.retStart = rs;
+      appState.retEnd = reVal;
       persist();
       renderStaticChips();
       syncControlsFromState();
@@ -2539,15 +2859,12 @@
       });
     }
 
-    // NEW: Mix-and-Match Engine (Different Outbound Airline != Return Airline)
     function computeMixAndMatchPlans(evaluatedList) {
       const pax = appState.pax;
       const econPool = evaluatedList.filter(x => x.cabin === 'economy' || x.cabin === 'premiumeconomy');
       const pool = econPool.length >= 2 ? econPool : evaluatedList;
       if (pool.length < 2) return null;
 
-      // Decompose each quote into one-way outbound & one-way return leg
-      // One-way booking typically carries a ~3% one-way pricing factor on FSC, 0% on LCC
       const outLegs = pool.map(f => {
         const oneWayFactor = f.carrierType === 'FSC' ? 1.03 : 1.0;
         const baseOneWay = Math.round((f.baseFarePerPax / 2) * oneWayFactor);
@@ -2602,7 +2919,7 @@
       const combos = [];
       for (const o of outLegs) {
         for (const r of retLegs) {
-          if (o.baseBrand === r.baseBrand) continue; // Strictly different airlines!
+          if (o.baseBrand === r.baseBrand) continue;
           const perPaxAllIn = o.legAllInPerPax + r.legAllInPerPax;
           const groupAllIn = perPaxAllIn * pax;
           const stayMinutes = Math.max(60, r.depMinFromDay0 - o.arrMinFromDay0);
@@ -2806,7 +3123,6 @@
       const groupDiffBestVsCheap = bestPlan.groupAllIn - cheapPlan.groupAllIn;
       const groupDiffLuxVsBest = luxuryPlan.groupAllIn - bestPlan.groupAllIn;
 
-      // Render Mix-and-Match Cards
       if (mixResult && mixContainer) {
         const { bestMix, cheapMix } = mixResult;
         const mixBestStayDiff = +(bestMix.stayHours - bestPlan.stayHours).toFixed(1);
@@ -2884,7 +3200,6 @@
         mixContainer.innerHTML = mixCardsHtml;
       }
 
-      // Spotlight Banner Content
       if (appState.activeStrategy === 'mix' && mixResult) {
         const bm = mixResult.bestMix;
         spotlightBox.className = 'spotlight-box mode-mix';
@@ -3169,6 +3484,8 @@
     loadPersisted();
     renderStaticChips();
     syncControlsFromState();
+    initDraggableSlider('out');
+    initDraggableSlider('ret');
     renderAll();
   </script>
 </body>
