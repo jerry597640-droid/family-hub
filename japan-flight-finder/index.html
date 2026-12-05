@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>日本來回機票智慧查詢系統 v7.5｜廉航去/回/來回託運分段精算版</title>
-  <meta name="description" content="支援廉價航空去程加購、僅回程加購（日本採購最省）、來回加購及純手提四種行李方案精算，支援搜尋航空公司加入評估與 5～8 人團體總預算精算。" />
+  <title>日本來回機票智慧查詢系統 v7.6｜混搭航空（去程／回程不同航空）最佳＆最省精算版</title>
+  <meta name="description" content="支援去程與回程不同航空公司混搭精算（最佳混搭建議、最省混搭建議）、廉航去/回/來回行李分段加購、全航空搜尋加入評估與 5～8 人團體總預算精算。" />
   <style>
     :root {
       --bg-page: #f4f8fc;
@@ -33,6 +33,10 @@
       --purple-100: #f3e8ff;
       --purple-600: #7e22ce;
       --purple-700: #6b21a8;
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
       --rose-50: #fff1f2;
       --rose-600: #e11d48;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -156,19 +160,22 @@
 
     .mode-btn-group {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 9px;
       width: 100%;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 960px) {
+      .mode-btn-group { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
       .mode-btn-group { grid-template-columns: 1fr; }
     }
 
     .oneclick-btn {
       border: 1.5px solid var(--border-light);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       background: var(--bg-muted);
       text-align: left;
       display: flex;
@@ -178,7 +185,7 @@
     }
 
     .oneclick-btn .oc-top {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -187,7 +194,7 @@
     }
 
     .oneclick-btn .oc-sub {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
       pointer-events: none;
     }
@@ -198,6 +205,13 @@
       color: #ffffff;
     }
     .oneclick-btn.best.active .oc-sub { color: rgba(255, 255, 255, 0.92); }
+
+    .oneclick-btn.mix.active {
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+    .oneclick-btn.mix.active .oc-sub { color: rgba(255, 255, 255, 0.92); }
 
     .oneclick-btn.cheap.active {
       background: linear-gradient(135deg, #0d9488, #0f766e);
@@ -224,6 +238,7 @@
       align-items: center;
     }
 
+    .spotlight-box.mode-mix { border-color: #c7d2fe; background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%); }
     .spotlight-box.mode-cheap { border-color: #99f6e4; background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%); }
     .spotlight-box.mode-luxury { border-color: #e9d5ff; background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%); }
 
@@ -293,6 +308,7 @@
     .badge-teal { background: var(--teal-100); color: var(--teal-700); }
     .badge-amber { background: var(--amber-100); color: var(--amber-700); }
     .badge-purple { background: var(--purple-100); color: var(--purple-700); }
+    .badge-indigo { background: var(--indigo-100); color: var(--indigo-700); }
     .badge-rose { background: var(--rose-50); color: var(--rose-600); }
     .badge-slate { background: #f1f5f9; color: #475569; }
 
@@ -394,6 +410,61 @@
     .bag-opt-btn.ret-only.active {
       background: linear-gradient(135deg, #0d9488, #0f766e);
       border-color: #0d9488;
+    }
+
+    /* Mix-and-Match Section Styles */
+    .mix-section-card {
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 35%);
+      border: 1.5px solid #a5b4fc;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .mix-grid { grid-template-columns: 1fr; }
+    }
+
+    .mix-card {
+      border-radius: 14px;
+      padding: 15px;
+      border: 1.5px solid #c7d2fe;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mix-card.mix-best { border-color: #4f46e5; background: linear-gradient(180deg, #eef2ff 0%, #ffffff 38%); }
+    .mix-card.mix-cheap { border-color: #0d9488; background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 38%); }
+
+    .leg-split-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    @media (max-width: 560px) {
+      .leg-split-box { grid-template-columns: 1fr; }
+    }
+
+    .leg-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.78rem;
     }
 
     /* Airline Search Box Styles */
@@ -752,6 +823,22 @@
       min-height: 42px;
     }
 
+    .btn-indigo {
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      min-height: 42px;
+    }
+
     .btn-cta-full {
       width: 100%;
       margin-top: 14px;
@@ -872,8 +959,8 @@
       <div class="brand">
         <div class="brand-icon">✈️</div>
         <div>
-          <h1>日本來回機票智慧查詢系統 v7.5｜廉航去／回／來回行李分段精算版</h1>
-          <p>支援廉航單買去程、單買回程、來回託運與純手提四種模式・全航空搜尋・5～8人精算</p>
+          <h1>日本來回機票智慧查詢系統 v7.6｜混搭航空（不同航空）最佳＆最省精算版</h1>
+          <p>支援「去程／回程不同航空混搭」雙方案建議・廉航去/回行李分段加購・5～8人精算</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -896,16 +983,20 @@
 
       <div class="mode-btn-group">
         <button type="button" class="oneclick-btn best active" id="btnModeBest" onclick="triggerOneClickStrategy('best')">
-          <span class="oc-top"><span>🏆 最佳方案查詢</span><span id="checkBest">✓ 已選取</span></span>
-          <span class="oc-sub">早去晚回黃金時段・含託運需求・高CP值平衡</span>
+          <span class="oc-top"><span>🏆 同航空最佳方案</span><span id="checkBest">✓ 已選取</span></span>
+          <span class="oc-sub">同一家航空來回開票・時段與行李最均衡</span>
+        </button>
+        <button type="button" class="oneclick-btn mix" id="btnModeMix" onclick="triggerOneClickStrategy('mix')">
+          <span class="oc-top"><span>🔀 混搭航空最佳建議</span><span id="checkMix">點擊切換 →</span></span>
+          <span class="oc-sub">去程與回程不同航空・突破單一航空時刻限制</span>
         </button>
         <button type="button" class="oneclick-btn cheap" id="btnModeCheap" onclick="triggerOneClickStrategy('cheap')">
           <span class="oc-top"><span>💰 最省方案查詢</span><span id="checkCheap">點擊切換 →</span></span>
           <span class="oc-sub">依所選行李方向精算全團最低實付總價</span>
         </button>
         <button type="button" class="oneclick-btn luxury" id="btnModeLuxury" onclick="triggerOneClickStrategy('luxury')">
-          <span class="oc-top"><span>👑 奢華方案查詢</span><span id="checkLuxury">點擊切換 →</span></span>
-          <span class="oc-sub">商務艙／頭等艙・貴賓室・2×32kg託運・全平躺</span>
+          <span class="oc-top"><span>👑 奢華商務艙方案</span><span id="checkLuxury">點擊切換 →</span></span>
+          <span class="oc-sub">商務艙／頭等艙・貴賓室・2×32kg託運</span>
         </button>
       </div>
 
@@ -918,8 +1009,8 @@
           <a id="spotlightSkyBtn" href="https://www.skyscanner.com.tw/" target="_blank" rel="noopener noreferrer" class="btn-teal">
             🔎 前往 Skyscanner 比價查詢 ↗
           </a>
-          <a href="#manualQuoteSection" class="btn-secondary">
-            🔎 搜尋並加入自訂航空公司評估
+          <a href="#mixAirlineSection" class="btn-indigo">
+            🔀 查看「去／回不同航空」混搭最佳＆最省建議
           </a>
         </div>
       </div>
@@ -1035,9 +1126,8 @@
           </div>
         </div>
 
-        <!-- NEW: 4-Option LCC Baggage Mode Selector -->
         <div style="margin-top: 12px;">
-          <span class="section-label">🧳 廉價航空行李另購方案（自動精算去／回程託運費）</span>
+          <span class="section-label">🧳 廉價航空行李另購方案（同步套用同航與混搭方案）</span>
           <div class="bag-4-grid">
             <button type="button" class="bag-opt-btn active" id="bagModeBothBtn" onclick="setBaggagePlan('both')">
               <span class="b-top">🔄 來回皆託運</span>
@@ -1131,7 +1221,7 @@
         </div>
 
         <button type="button" class="btn-primary btn-cta-full" onclick="applyConditionsAndShowRecommendations()">
-          🚀 依所選條件立即產生三方案建議
+          🚀 依所選條件立即產生同航＆混搭建議
         </button>
       </section>
 
@@ -1165,9 +1255,23 @@
     </aside>
 
     <div class="workspace">
+      <!-- NEW DEDICATED SECTION: MIX-AND-MATCH DIFFERENT AIRLINES (OUTBOUND != RETURN) -->
+      <section class="mix-section-card" id="mixAirlineSection">
+        <div class="card-header" style="border-bottom-color: #c7d2fe;">
+          <div class="card-title" style="color: var(--indigo-700);">🔀 另一種最佳選擇：去程與回程「不同航空公司」混搭精算（<span id="mixPaxTitle">6</span> 人）</div>
+          <span class="badge badge-indigo">突破單一航空時刻限制・兩段分開開票</span>
+        </div>
+
+        <div class="source-disclaimer" style="background: #ffffff; border-color: #c7d2fe;">
+          <span>💡 <strong>混搭開票原理：</strong>傳統航空或廉航常出現「去程班機時間好、但回程太早」或「去程某家促銷、回程另一家更便宜」。系統自動將所有候選航班拆分為「單程去程」與「單程回程」，交叉配對出<strong>去回不同航空</strong>的最佳組合與最省組合（含各自單程託運精算）。</span>
+        </div>
+
+        <div class="mix-grid" id="mixRecommendationCards"></div>
+      </section>
+
       <section class="card" id="decisionSection">
         <div class="card-header">
-          <div class="card-title">🎯 3. 最佳・最省・奢華三方案決策看板（<span id="recPaxTitle">6</span> 人精算）</div>
+          <div class="card-title">🎯 3. 同航空公司來回：最佳・最省・奢華三方案看板（<span id="recPaxTitle">6</span> 人精算）</div>
           <span class="badge badge-amber" id="flightCountBadge">目前共 0 筆報價</span>
         </div>
 
@@ -1180,18 +1284,19 @@
 
         <div style="margin-top: 16px; border: 1px solid #bae6fd; background: #f8fafc; border-radius: 12px; padding: 14px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
-            <div style="font-size:0.9rem; font-weight:800; color:var(--sky-700);" id="matrixTitle">👥 5～8 人彈性人數總預算速算對照表（2027/06/17 ～ 2027/06/22）</div>
+            <div style="font-size:0.9rem; font-weight:800; color:var(--sky-700);" id="matrixTitle">👥 5～8 人彈性人數總預算速算對照表（含同航與混搭方案）</div>
             <span style="font-size:0.76rem; color:var(--text-muted);">點選下方人數列可一鍵切換全頁計算基準</span>
           </div>
           <div class="table-wrap" style="background:#fff;">
-            <table style="min-width: 620px;">
+            <table style="min-width: 760px;">
               <thead>
                 <tr>
                   <th>同行人數</th>
-                  <th>🏆 最佳方案總價</th>
-                  <th>💰 最省方案總價</th>
+                  <th>🏆 同航最佳總價</th>
+                  <th>🔀 混搭最佳總價</th>
+                  <th>💰 同航最省總價</th>
+                  <th>💸 混搭最省總價</th>
                   <th>👑 奢華商務艙總價</th>
-                  <th>最省 vs 最佳差額</th>
                 </tr>
               </thead>
               <tbody id="groupMatrixBody"></tbody>
@@ -1202,13 +1307,12 @@
 
       <section class="card" id="proAnalysisSection">
         <div class="card-header">
-          <div class="card-title">🧠 4. 各方案專業決策分析報告（時間價值・財務差額・旅遊體驗評估）</div>
+          <div class="card-title">🧠 4. 同航 vs 混搭專業決策分析報告（開票風險・時間紅利・財務差額）</div>
           <span class="badge badge-purple" id="analysisScopeBadge">即時動態精算</span>
         </div>
         <div class="pro-analysis-grid" id="proAnalysisContainer"></div>
       </section>
 
-      <!-- SECTION 5: AIRLINE SEARCH & CUSTOM AIRLINE ADDITION + SPLIT OUTBOUND/RETURN BAGGAGE FEES -->
       <section class="card" id="manualQuoteSection">
         <div class="card-header">
           <div class="card-title" id="formCardTitle">🔎 5. 搜尋／加入自訂航空公司進入評估</div>
@@ -1220,7 +1324,7 @@
 
         <div class="airline-search-panel">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
-            <span style="font-size:0.86rem; font-weight:800; color:var(--sky-700);">✈️ 搜尋航空公司或輸入任意自訂航空名稱（一鍵加入評估）</span>
+            <span style="font-size:0.86rem; font-weight:800; color:var(--sky-700);">✈️ 搜尋航空公司或輸入任意自訂航空名稱（一鍵加入評估，自動納入混搭運算）</span>
             <span class="badge badge-sky" id="airlineSearchCountBadge">收錄 15 家台日主流與廉價航空</span>
           </div>
           <div class="search-input-row">
@@ -1306,7 +1410,6 @@
             </div>
           </div>
 
-          <!-- Split Outbound / Return Baggage Fees -->
           <div class="grid-4" style="margin-top: 10px;">
             <div class="field">
               <label for="baseFareInput" id="baseFareLabel">單人來回含稅裸票價 (NT$) *</label>
@@ -1399,8 +1502,8 @@
       }
     })();
 
-    const STORAGE_KEY = 'jp_flight_portal_v7_5_routes';
-    const STATE_KEY = 'jp_flight_portal_v7_5_state';
+    const STORAGE_KEY = 'jp_flight_portal_v7_6_routes';
+    const STATE_KEY = 'jp_flight_portal_v7_6_state';
 
     const AIRPORT_NAMES = {
       TPE: '桃園 TPE', TSA: '松山 TSA', RMQ: '台中 RMQ', KHH: '高雄 KHH',
@@ -1426,7 +1529,6 @@
       none: '🎒 去回皆不加購託運'
     };
 
-    // Catalog with split outBagFee / retBagFee
     const AIRLINE_CATALOG = [
       { code: 'CI', name: '中華航空 China Airlines', keywords: '華航 china airlines ci 梅花', cabin: 'economy', type: 'FSC', outNo: 'CI156', outDep: '08:15', outArr: '11:55', retNo: 'CI157', retDep: '13:10', retArr: '15:15', defaultFare: 15600, bagKg: 23, outBagFee: 0, retBagFee: 0, perks: '中華航空直飛・含23kg託運與機上正餐', url: 'https://www.china-airlines.com/' },
       { code: 'JX', name: '星宇航空 STARLUX', keywords: '星宇 starlux jx 張國煒', cabin: 'economy', type: 'FSC', outNo: 'JX820', outDep: '08:30', outArr: '12:10', retNo: 'JX823', retDep: '19:15', retArr: '21:30', defaultFare: 15800, bagKg: 23, outBagFee: 0, retBagFee: 0, perks: '星宇精品航空・含23kg託運與個人螢幕影音', url: 'https://www.starlux-airlines.com/' },
@@ -1573,7 +1675,6 @@
 
     const WEEKDAYS_ZH = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
 
-    // baggagePlan: 'both' | 'return_only' | 'outbound_only' | 'none'
     let appState = {
       origin: 'TPE',
       dest: 'KIX',
@@ -1676,6 +1777,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    function normalizeAirlineBase(name) {
+      return String(name || '').replace(/\(.*?\)/g, '').trim();
+    }
+
     function regenerateCurrentRouteQuotes() {
       setActiveFlights(buildBenchmarkQuotesForRoute(appState.origin, appState.dest));
       persist();
@@ -1690,8 +1795,8 @@
       renderStaticChips();
       syncControlsFromState();
       renderAll();
-      showToast(`✅ 已依「${BAGGAGE_PLAN_LABELS[appState.baggagePlan]}」條件產生三方案建議！`);
-      const target = document.getElementById('decisionSection');
+      showToast(`✅ 已依「${BAGGAGE_PLAN_LABELS[appState.baggagePlan]}」更新同航＆混搭建議！`);
+      const target = document.getElementById('mixAirlineSection');
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -1704,7 +1809,15 @@
         appState.retStart = 16;
         appState.retEnd = 22;
         document.getElementById('sortOrder').value = 'score';
-        showToast('🏆 已切換【最佳方案】');
+        showToast('🏆 已切換【同航空最佳方案】');
+      } else if (strategy === 'mix') {
+        appState.cabin = 'economy';
+        appState.outStart = 6;
+        appState.outEnd = 12;
+        appState.retStart = 16;
+        appState.retEnd = 22;
+        document.getElementById('sortOrder').value = 'score';
+        showToast('🔀 已切換【混搭航空最佳建議】：去程／回程不同航空交叉配對');
       } else if (strategy === 'cheap') {
         appState.cabin = 'economy';
         appState.outStart = 0;
@@ -1720,7 +1833,7 @@
         appState.retStart = 15;
         appState.retEnd = 21;
         document.getElementById('sortOrder').value = 'luxury';
-        showToast('👑 已切換【奢華方案】');
+        showToast('👑 已切換【奢華商務艙方案】');
       }
 
       getActiveFlights();
@@ -1812,7 +1925,7 @@
                 <span class="badge badge-sky">自訂加入</span>
               </div>
               <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:3px;">
-                可直接以「${safeQ}」建立評估項目，或帶入下方表單設定去程／回程託運費與票價。
+                可直接以「${safeQ}」建立評估項目並參與混搭運算，或帶入表單填寫詳細時刻。
               </div>
             </div>
             <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:6px;">
@@ -1863,8 +1976,8 @@
       syncControlsFromState();
       renderAirlineSearchResults();
       renderAll();
-      showToast(`✅ 已將「${item.name}」加入評估並重新精算！`);
-      const target = document.getElementById('decisionSection');
+      showToast(`✅ 已將「${item.name}」加入評估並更新混搭試算！`);
+      const target = document.getElementById('mixAirlineSection');
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -1929,8 +2042,8 @@
       syncControlsFromState();
       renderAirlineSearchResults();
       renderAll();
-      showToast(`✅ 已新增自訂航空「${rawQ}」進入評估`);
-      const target = document.getElementById('decisionSection');
+      showToast(`✅ 已新增自訂航空「${rawQ}」進入評估與混搭試算`);
+      const target = document.getElementById('mixAirlineSection');
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -1987,21 +2100,24 @@
 
       const s = appState.activeStrategy;
       document.getElementById('btnModeBest').classList.toggle('active', s === 'best');
+      document.getElementById('btnModeMix').classList.toggle('active', s === 'mix');
       document.getElementById('btnModeCheap').classList.toggle('active', s === 'cheap');
       document.getElementById('btnModeLuxury').classList.toggle('active', s === 'luxury');
 
       document.getElementById('checkBest').textContent = s === 'best' ? '✓ 已選取' : '點擊切換 →';
+      document.getElementById('checkMix').textContent = s === 'mix' ? '✓ 已選取' : '點擊切換 →';
       document.getElementById('checkCheap').textContent = s === 'cheap' ? '✓ 已選取' : '點擊切換 →';
       document.getElementById('checkLuxury').textContent = s === 'luxury' ? '✓ 已選取' : '點擊切換 →';
 
       const badgeMap = {
-        best: '目前模式：🏆 最佳方案',
+        best: '目前模式：🏆 同航空最佳方案',
+        mix: '目前模式：🔀 混搭航空最佳建議',
         cheap: '目前模式：💰 最省方案',
-        luxury: '目前模式：👑 奢華方案'
+        luxury: '目前模式：👑 奢華商務艙方案'
       };
       const badgeEl = document.getElementById('activeStrategyBadge');
       badgeEl.textContent = badgeMap[s] || badgeMap.best;
-      badgeEl.className = `badge ${s === 'cheap' ? 'badge-teal' : (s === 'luxury' ? 'badge-purple' : 'badge-sky')}`;
+      badgeEl.className = `badge ${s === 'cheap' ? 'badge-teal' : (s === 'luxury' ? 'badge-purple' : (s === 'mix' ? 'badge-indigo' : 'badge-sky'))}`;
 
       const bp = appState.baggagePlan || 'both';
       document.getElementById('bagModeBothBtn').classList.toggle('active', bp === 'both');
@@ -2046,7 +2162,7 @@
         `${routeLabel}・${appState.departDate} 出發（${totalDays}天${nights}夜）・${appState.pax}人`;
 
       document.getElementById('dataSourceNotice').innerHTML =
-        `📊 目前航線 <strong>${routeLabel}</strong>｜廉航行李計算基準：<strong>${BAGGAGE_PLAN_LABELS[bp]}</strong>（點選卡片「✏️ 填入實查票價」可分別設定去程／回程託運費）。`;
+        `📊 目前航線 <strong>${routeLabel}</strong>｜廉航行李計算基準：<strong>${BAGGAGE_PLAN_LABELS[bp]}</strong>（上方紫色看板已同步計算「去程／回程不同航空」混搭最佳與最省方案）。`;
 
       const d1 = parseLocalDate(appState.departDate);
       const d2 = parseLocalDate(appState.returnDate);
@@ -2066,6 +2182,7 @@
 
       updatePortalLinks();
       document.getElementById('recPaxTitle').textContent = appState.pax;
+      document.getElementById('mixPaxTitle').textContent = appState.pax;
       document.getElementById('thGroupTotal').textContent = `全團 (${appState.pax}人) 總價`;
       updateFarePreview();
     }
@@ -2422,6 +2539,111 @@
       });
     }
 
+    // NEW: Mix-and-Match Engine (Different Outbound Airline != Return Airline)
+    function computeMixAndMatchPlans(evaluatedList) {
+      const pax = appState.pax;
+      const econPool = evaluatedList.filter(x => x.cabin === 'economy' || x.cabin === 'premiumeconomy');
+      const pool = econPool.length >= 2 ? econPool : evaluatedList;
+      if (pool.length < 2) return null;
+
+      // Decompose each quote into one-way outbound & one-way return leg
+      // One-way booking typically carries a ~3% one-way pricing factor on FSC, 0% on LCC
+      const outLegs = pool.map(f => {
+        const oneWayFactor = f.carrierType === 'FSC' ? 1.03 : 1.0;
+        const baseOneWay = Math.round((f.baseFarePerPax / 2) * oneWayFactor);
+        const legAllInPerPax = baseOneWay + f.appliedOutBag;
+        const arrMinFromDay0 = (Number(f.outNextDay || 0) * 1440) + timeToMinutes(f.outArrTime);
+        return {
+          sourceId: f.id,
+          airlineName: f.airlineName,
+          baseBrand: normalizeAirlineBase(f.airlineName),
+          carrierType: f.carrierType,
+          flightStop: f.flightStop,
+          flightNo: f.outFlightNo,
+          depTime: f.outDepTime,
+          arrTime: f.outArrTime,
+          nextDay: f.outNextDay || '0',
+          arrMinFromDay0,
+          outMatch: f.outMatch,
+          baseOneWay,
+          appliedBag: f.appliedOutBag,
+          includedBagKg: f.includedBagKg,
+          legAllInPerPax,
+          bookingUrl: f.bookingUrl
+        };
+      });
+
+      const daySpan = Math.max(1, (parseInt(appState.tripDays, 10) || 2) - 1);
+      const retLegs = pool.map(f => {
+        const oneWayFactor = f.carrierType === 'FSC' ? 1.03 : 1.0;
+        const baseOneWay = Math.round((f.baseFarePerPax / 2) * oneWayFactor);
+        const legAllInPerPax = baseOneWay + f.appliedRetBag;
+        const depMinFromDay0 = (daySpan * 1440) + timeToMinutes(f.retDepTime);
+        return {
+          sourceId: f.id,
+          airlineName: f.airlineName,
+          baseBrand: normalizeAirlineBase(f.airlineName),
+          carrierType: f.carrierType,
+          flightStop: f.flightStop,
+          flightNo: f.retFlightNo,
+          depTime: f.retDepTime,
+          arrTime: f.retArrTime,
+          nextDay: f.retNextDay || '0',
+          depMinFromDay0,
+          retMatch: f.retMatch,
+          baseOneWay,
+          appliedBag: f.appliedRetBag,
+          includedBagKg: f.includedBagKg,
+          legAllInPerPax,
+          bookingUrl: f.bookingUrl
+        };
+      });
+
+      const combos = [];
+      for (const o of outLegs) {
+        for (const r of retLegs) {
+          if (o.baseBrand === r.baseBrand) continue; // Strictly different airlines!
+          const perPaxAllIn = o.legAllInPerPax + r.legAllInPerPax;
+          const groupAllIn = perPaxAllIn * pax;
+          const stayMinutes = Math.max(60, r.depMinFromDay0 - o.arrMinFromDay0);
+          const stayHours = +(stayMinutes / 60).toFixed(1);
+          const costPerStayHour = Math.round(perPaxAllIn / stayHours);
+          combos.push({
+            outLeg: o,
+            retLeg: r,
+            perPaxAllIn,
+            groupAllIn,
+            stayHours,
+            costPerStayHour
+          });
+        }
+      }
+
+      if (!combos.length) return null;
+
+      const prices = combos.map(c => c.perPaxAllIn);
+      const minP = Math.min(...prices);
+      const maxP = Math.max(...prices);
+      const stays = combos.map(c => c.stayHours);
+      const maxStay = Math.max(...stays);
+      const minStay = Math.min(...stays);
+
+      const scoredCombos = combos.map(c => {
+        const priceScore = maxP === minP ? 40 : 40 * (1 - (c.perPaxAllIn - minP) / (maxP - minP));
+        const timeScore = (c.outLeg.outMatch ? 18 : 2) + (c.retLeg.retMatch ? 18 : 2);
+        const stayScore = maxStay === minStay ? 14 : 14 * ((c.stayHours - minStay) / (maxStay - minStay));
+        const comfortScore = (c.outLeg.flightStop === 'direct' ? 3 : 1) + (c.retLeg.flightStop === 'direct' ? 3 : 1) +
+                             (c.outLeg.carrierType === 'FSC' ? 2 : 0.5) + (c.retLeg.carrierType === 'FSC' ? 2 : 0.5);
+        const totalScore = Math.round(priceScore + timeScore + stayScore + comfortScore);
+        return { ...c, totalScore };
+      });
+
+      const bestMix = [...scoredCombos].sort((a, b) => (b.totalScore - a.totalScore) || (a.groupAllIn - b.groupAllIn))[0];
+      const cheapMix = [...scoredCombos].sort((a, b) => (a.groupAllIn - b.groupAllIn) || (b.totalScore - a.totalScore))[0];
+
+      return { bestMix, cheapMix, totalPairs: scoredCombos.length };
+    }
+
     function saveFlightQuote(e) {
       e.preventDefault();
       const pax = appState.pax;
@@ -2462,7 +2684,7 @@
         showToast(`✅ 已更新評估報價：${quote.airlineName}`);
       } else {
         list.push(quote);
-        showToast(`✅ 已加入評估並重新精算：${quote.airlineName}`);
+        showToast(`✅ 已加入評估並重新計算混搭方案：${quote.airlineName}`);
       }
       setActiveFlights(list);
 
@@ -2471,7 +2693,7 @@
       syncControlsFromState();
       renderAirlineSearchResults();
       renderAll();
-      const target = document.getElementById('decisionSection');
+      const target = document.getElementById('mixAirlineSection');
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -2560,7 +2782,11 @@
       const currentFlights = getActiveFlights();
       document.getElementById('flightCountBadge').textContent = `目前共 ${currentFlights.length} 筆方案`;
 
-      const scored = computeScores(currentFlights.map(evaluateFlight));
+      const evaluated = currentFlights.map(evaluateFlight);
+      const scored = computeScores(evaluated);
+      const mixResult = computeMixAndMatchPlans(evaluated);
+
+      const mixContainer = document.getElementById('mixRecommendationCards');
       const recContainer = document.getElementById('recommendationCards');
       const proContainer = document.getElementById('proAnalysisContainer');
       const tbody = document.getElementById('flightsTableBody');
@@ -2580,46 +2806,147 @@
       const groupDiffBestVsCheap = bestPlan.groupAllIn - cheapPlan.groupAllIn;
       const groupDiffLuxVsBest = luxuryPlan.groupAllIn - bestPlan.groupAllIn;
 
-      const activePlan = appState.activeStrategy === 'cheap'
-        ? cheapPlan
-        : (appState.activeStrategy === 'luxury' ? luxuryPlan : bestPlan);
-      const activeTitle = appState.activeStrategy === 'cheap'
-        ? `💰 最省方案精選（全團省 NT$ ${Math.max(0, groupDiffBestVsCheap).toLocaleString()}）`
-        : (appState.activeStrategy === 'luxury'
-          ? `👑 奢華方案精選（${CABIN_LABELS[activePlan.cabin]}・尊榮指數 ${activePlan.luxuryScore}）`
-          : `🏆 最佳方案精選（綜合評分 ${activePlan.totalScore} 分）`);
+      // Render Mix-and-Match Cards
+      if (mixResult && mixContainer) {
+        const { bestMix, cheapMix } = mixResult;
+        const mixBestStayDiff = +(bestMix.stayHours - bestPlan.stayHours).toFixed(1);
+        const mixBestPriceDiff = bestMix.groupAllIn - bestPlan.groupAllIn;
+        const mixCheapPriceDiff = cheapMix.groupAllIn - cheapPlan.groupAllIn;
 
-      spotlightBox.className = `spotlight-box mode-${appState.activeStrategy}`;
-      spotlightContent.innerHTML = `
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;">
-          <span class="badge ${appState.activeStrategy === 'cheap' ? 'badge-teal' : (appState.activeStrategy === 'luxury' ? 'badge-purple' : 'badge-sky')}">${activeTitle}</span>
-          <span class="badge badge-amber">日本實玩 ${activePlan.stayHours} 小時</span>
-          <span class="badge badge-teal">${activePlan.bagSummaryLabel}</span>
-        </div>
-        <div style="font-size: 1.08rem; font-weight: 800; color: var(--text-primary);">
-          ${escapeHtml(activePlan.airlineName)} <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">(${escapeHtml(activePlan.outFlightNo)} / ${escapeHtml(activePlan.retFlightNo)})</span>
-        </div>
-        <div style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 4px;">
-          🛫 去程 <strong>${activePlan.outDepTime} → ${activePlan.outArrTime}</strong> ｜ 🛬 回程 <strong>${activePlan.retDepTime} → ${activePlan.retArrTime}</strong>
-        </div>
-        <div style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">
-          全團 (${pax}人) 實付總價：<strong style="font-size: 1.18rem; color: #0369a1;">NT$ ${activePlan.groupAllIn.toLocaleString()}</strong>
-          <span style="font-size: 0.8rem; color: var(--text-secondary);">（單人 NT$ ${activePlan.perPaxAllIn.toLocaleString()}）</span>
-        </div>
-      `;
+        const mixCardsHtml = [
+          {
+            cls: 'mix-best',
+            tag: `🔀 混搭最佳建議 · 綜合 ${bestMix.totalScore} 分`,
+            badgeTxt: mixBestStayDiff > 0 ? `比同航多玩 +${mixBestStayDiff}h` : (mixBestPriceDiff < 0 ? `比同航省 NT$${Math.abs(mixBestPriceDiff).toLocaleString()}` : '黃金時刻雙拼'),
+            badgeCls: 'badge-indigo',
+            combo: bestMix,
+            comment: `<strong>混搭亮點：</strong>去程搭乘<strong>${escapeHtml(bestMix.outLeg.baseBrand)}</strong>（${bestMix.outLeg.depTime}起飛）搶早班機，回程改搭<strong>${escapeHtml(bestMix.retLeg.baseBrand)}</strong>（${bestMix.retLeg.depTime}起飛）晚班機返台，日本實玩長達 <strong>${bestMix.stayHours} 小時</strong>！`
+          },
+          {
+            cls: 'mix-cheap',
+            tag: `💸 混搭最省建議 · 全團省 NT$${Math.max(0, bestPlan.groupAllIn - cheapMix.groupAllIn).toLocaleString()}`,
+            badgeTxt: mixCheapPriceDiff < 0 ? `比同航最省再省 NT$${Math.abs(mixCheapPriceDiff).toLocaleString()}` : '雙廉航最低價組合',
+            badgeCls: 'badge-teal',
+            combo: cheapMix,
+            comment: `<strong>混搭亮點：</strong>去程選<strong>${escapeHtml(cheapMix.outLeg.baseBrand)}</strong>（單程實付 NT$${cheapMix.outLeg.legAllInPerPax.toLocaleString()}）＋回程選<strong>${escapeHtml(cheapMix.retLeg.baseBrand)}</strong>（單程實付 NT$${cheapMix.retLeg.legAllInPerPax.toLocaleString()}），依「${BAGGAGE_PLAN_LABELS[bp]}」壓低全團總支出！`
+          }
+        ].map(({ cls, tag, badgeTxt, badgeCls, combo, comment }) => {
+          const outBagTxt = combo.outLeg.includedBagKg > 0 ? `含${combo.outLeg.includedBagKg}kg` : (combo.outLeg.appliedBag > 0 ? `+$${combo.outLeg.appliedBag}` : '手提$0');
+          const retBagTxt = combo.retLeg.includedBagKg > 0 ? `含${combo.retLeg.includedBagKg}kg` : (combo.retLeg.appliedBag > 0 ? `+$${combo.retLeg.appliedBag}` : '手提$0');
+          const outUrl = combo.outLeg.bookingUrl || document.getElementById('linkGoogle').href;
+          const retUrl = combo.retLeg.bookingUrl || document.getElementById('linkGoogle').href;
+          return `
+            <div class="mix-card ${cls}">
+              <div>
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+                  <span class="badge ${badgeCls}" style="font-size:0.78rem; padding:4px 10px;">${tag}</span>
+                  <span class="badge badge-amber">${badgeTxt}</span>
+                </div>
+                <div style="font-size:1.02rem; font-weight:800; color:var(--text-primary); margin-bottom:8px;">
+                  去：${escapeHtml(combo.outLeg.baseBrand)} ➔ 回：${escapeHtml(combo.retLeg.baseBrand)}
+                </div>
+                <div class="leg-split-box">
+                  <div class="leg-item">
+                    <div style="font-weight:800; color:var(--sky-700);">🛫 去程｜${escapeHtml(combo.outLeg.baseBrand)} (${escapeHtml(combo.outLeg.flightNo)})</div>
+                    <div style="margin-top:2px;">時間：<strong>${combo.outLeg.depTime} → ${combo.outLeg.arrTime}</strong></div>
+                    <div style="color:var(--text-muted); margin-top:2px;">單程：NT$${combo.outLeg.baseOneWay.toLocaleString()} (${outBagTxt})</div>
+                  </div>
+                  <div class="leg-item">
+                    <div style="font-weight:800; color:var(--teal-700);">🛬 回程｜${escapeHtml(combo.retLeg.baseBrand)} (${escapeHtml(combo.retLeg.flightNo)})</div>
+                    <div style="margin-top:2px;">時間：<strong>${combo.retLeg.depTime} → ${combo.retLeg.arrTime}</strong></div>
+                    <div style="color:var(--text-muted); margin-top:2px;">單程：NT$${combo.retLeg.baseOneWay.toLocaleString()} (${retBagTxt})</div>
+                  </div>
+                </div>
+                <div class="analysis-box" style="margin-top:8px; border-left-color: #4f46e5;">${comment}</div>
+              </div>
+              <div>
+                <div class="rec-price-box">
+                  <div>
+                    <div class="price-sub">混搭全團 (${pax}人) 實付總計</div>
+                    <div class="price-main">NT$ ${combo.groupAllIn.toLocaleString()}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="price-sub">單人來回合計</div>
+                    <div style="font-weight:700; font-size:0.92rem;">NT$ ${combo.perPaxAllIn.toLocaleString()}</div>
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:10px;">
+                  <a href="${outUrl}" target="_blank" rel="noopener noreferrer" class="btn-indigo" style="font-size:0.8rem; padding:8px 8px;">
+                    🛫 去程官網查價 ↗
+                  </a>
+                  <a href="${retUrl}" target="_blank" rel="noopener noreferrer" class="btn-teal" style="font-size:0.8rem; padding:8px 8px;">
+                    🛬 回程官網查價 ↗
+                  </a>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+        mixContainer.innerHTML = mixCardsHtml;
+      }
+
+      // Spotlight Banner Content
+      if (appState.activeStrategy === 'mix' && mixResult) {
+        const bm = mixResult.bestMix;
+        spotlightBox.className = 'spotlight-box mode-mix';
+        spotlightContent.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;">
+            <span class="badge badge-indigo">🔀 混搭航空最佳建議（綜合 ${bm.totalScore} 分）</span>
+            <span class="badge badge-amber">日本實玩 ${bm.stayHours} 小時</span>
+            <span class="badge badge-teal">${BAGGAGE_PLAN_LABELS[bp]}</span>
+          </div>
+          <div style="font-size: 1.06rem; font-weight: 800; color: var(--text-primary);">
+            去程：${escapeHtml(bm.outLeg.baseBrand)} (${bm.outLeg.depTime}) ＋ 回程：${escapeHtml(bm.retLeg.baseBrand)} (${bm.retLeg.depTime})
+          </div>
+          <div style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 4px;">
+            🛫 去程 <strong>${bm.outLeg.depTime} → ${bm.outLeg.arrTime}</strong> ｜ 🛬 回程 <strong>${bm.retLeg.depTime} → ${bm.retLeg.arrTime}</strong>
+          </div>
+          <div style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">
+            全團 (${pax}人) 混搭實付總價：<strong style="font-size: 1.18rem; color: var(--indigo-700);">NT$ ${bm.groupAllIn.toLocaleString()}</strong>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">（單人 NT$ ${bm.perPaxAllIn.toLocaleString()}）</span>
+          </div>
+        `;
+      } else {
+        const activePlan = appState.activeStrategy === 'cheap'
+          ? cheapPlan
+          : (appState.activeStrategy === 'luxury' ? luxuryPlan : bestPlan);
+        const activeTitle = appState.activeStrategy === 'cheap'
+          ? `💰 同航最省方案精選（全團省 NT$ ${Math.max(0, groupDiffBestVsCheap).toLocaleString()}）`
+          : (appState.activeStrategy === 'luxury'
+            ? `👑 奢華商務艙精選（${CABIN_LABELS[activePlan.cabin]}・尊榮指數 ${activePlan.luxuryScore}）`
+            : `🏆 同航空最佳方案精選（綜合評分 ${activePlan.totalScore} 分）`);
+
+        spotlightBox.className = `spotlight-box mode-${appState.activeStrategy}`;
+        spotlightContent.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;">
+            <span class="badge ${appState.activeStrategy === 'cheap' ? 'badge-teal' : (appState.activeStrategy === 'luxury' ? 'badge-purple' : 'badge-sky')}">${activeTitle}</span>
+            <span class="badge badge-amber">日本實玩 ${activePlan.stayHours} 小時</span>
+            <span class="badge badge-teal">${activePlan.bagSummaryLabel}</span>
+          </div>
+          <div style="font-size: 1.08rem; font-weight: 800; color: var(--text-primary);">
+            ${escapeHtml(activePlan.airlineName)} <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">(${escapeHtml(activePlan.outFlightNo)} / ${escapeHtml(activePlan.retFlightNo)})</span>
+          </div>
+          <div style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 4px;">
+            🛫 去程 <strong>${activePlan.outDepTime} → ${activePlan.outArrTime}</strong> ｜ 🛬 回程 <strong>${activePlan.retDepTime} → ${activePlan.retArrTime}</strong>
+          </div>
+          <div style="margin-top: 8px; font-size: 0.9rem; color: var(--text-primary);">
+            全團 (${pax}人) 實付總價：<strong style="font-size: 1.18rem; color: #0369a1;">NT$ ${activePlan.groupAllIn.toLocaleString()}</strong>
+            <span style="font-size: 0.8rem; color: var(--text-secondary);">（單人 NT$ ${activePlan.perPaxAllIn.toLocaleString()}）</span>
+          </div>
+        `;
+      }
 
       const cardsData = [
         {
           cls: 'best',
-          tag: `🏆 最佳方案 · 綜合 ${bestPlan.totalScore} 分`,
+          tag: `🏆 同航最佳 · 綜合 ${bestPlan.totalScore} 分`,
           item: bestPlan,
-          analysis: `<strong>專業短評：</strong>兼顧「${bestPlan.outDepTime} 去 / ${bestPlan.retDepTime} 回」時段與「${bestPlan.bagSummaryLabel}」，日本實玩達 <strong>${bestPlan.stayHours} 小時</strong>，體力與預算最均衡。`
+          analysis: `<strong>專業短評：</strong>兼顧「${bestPlan.outDepTime} 去 / ${bestPlan.retDepTime} 回」時段與「${bestPlan.bagSummaryLabel}」，日本實玩達 <strong>${bestPlan.stayHours} 小時</strong>，同一家航空開票最省心。`
         },
         {
           cls: 'cheapest',
-          tag: `💰 最省方案 · 全團省 NT$${Math.max(0, groupDiffBestVsCheap).toLocaleString()}`,
+          tag: `💰 同航最省 · 全團省 NT$${Math.max(0, groupDiffBestVsCheap).toLocaleString()}`,
           item: cheapPlan,
-          analysis: `<strong>專業短評：</strong>依「<strong>${BAGGAGE_PLAN_LABELS[bp]}</strong>」精算（${cheapPlan.bagSummaryLabel}），比最佳方案全團省下 <strong>NT$ ${Math.max(0, groupDiffBestVsCheap).toLocaleString()}</strong>，CP值極高。`
+          analysis: `<strong>專業短評：</strong>依「<strong>${BAGGAGE_PLAN_LABELS[bp]}</strong>」精算（${cheapPlan.bagSummaryLabel}），比同航最佳方案全團省下 <strong>NT$ ${Math.max(0, groupDiffBestVsCheap).toLocaleString()}</strong>。`
         },
         {
           cls: 'luxury',
@@ -2676,51 +3003,47 @@
           const isCurrent = Number(pax) === n;
           const rowStyle = isCurrent ? 'background: #f0f9ff; font-weight: 700;' : '';
           const bestSum = bestPlan.perPaxAllIn * n;
+          const mixBestSum = mixResult ? mixResult.bestMix.perPaxAllIn * n : bestSum;
           const cheapSum = cheapPlan.perPaxAllIn * n;
+          const mixCheapSum = mixResult ? mixResult.cheapMix.perPaxAllIn * n : cheapSum;
           const luxSum = luxuryPlan.perPaxAllIn * n;
-          const diffSum = Math.max(0, bestSum - cheapSum);
           return `<tr style="${rowStyle}; cursor:pointer;" onclick="setPax(${n})">
-            <td>${isCurrent ? '👉 ' : ''}<strong>${n} 人</strong> ${isCurrent ? '<span class="badge badge-sky">目前設定</span>' : ''}</td>
+            <td>${isCurrent ? '👉 ' : ''}<strong>${n} 人</strong> ${isCurrent ? '<span class="badge badge-sky">目前</span>' : ''}</td>
             <td style="color:var(--sky-700); font-weight:700;">NT$ ${bestSum.toLocaleString()}</td>
+            <td style="color:var(--indigo-700); font-weight:700;">NT$ ${mixBestSum.toLocaleString()}</td>
             <td style="color:var(--teal-700); font-weight:700;">NT$ ${cheapSum.toLocaleString()}</td>
+            <td style="color:var(--teal-700); font-weight:700;">NT$ ${mixCheapSum.toLocaleString()}</td>
             <td style="color:var(--purple-700); font-weight:700;">NT$ ${luxSum.toLocaleString()}</td>
-            <td>省 NT$ ${diffSum.toLocaleString()}</td>
           </tr>`;
         }).join('');
       }
 
       const seasonAdvice = getSeasonAdviceText();
-      const bagStrategyTip = bp === 'return_only'
-        ? `您選擇<strong>「僅回程買託運」</strong>：去程輕裝手提省下約 NT$${(cheapPlan.rawOutFee * pax).toLocaleString()}，回程全團每人皆有 20kg 託運可裝戰利品，是最聰明的日本購物配置！`
-        : (bp === 'outbound_only'
-          ? `您選擇<strong>「僅去程買託運」</strong>：適合去程需攜帶露營／攝影／伴手禮裝備，回程輕裝返台。`
-          : (bp === 'both'
-            ? `您選擇<strong>「來回皆託運」</strong>：全團去回程皆含 20kg+ 託運，若去程行李精簡，可嘗試切換左側「僅回程購買」再省一筆。`
-            : `您選擇<strong>「皆不加購託運」</strong>：去回程皆以隨身手提 7～10kg 計算，票價壓至最低。`));
+      const mixAdviceHtml = mixResult
+        ? `<li><strong>混搭最佳組合：</strong>去程「${escapeHtml(mixResult.bestMix.outLeg.baseBrand)}」＋回程「${escapeHtml(mixResult.bestMix.retLeg.baseBrand)}」，全團 ${pax} 人實付 <strong>NT$ ${mixResult.bestMix.groupAllIn.toLocaleString()}</strong>，實玩 <strong>${mixResult.bestMix.stayHours} 小時</strong>。</li>
+           <li><strong>混搭最省組合：</strong>去程「${escapeHtml(mixResult.cheapMix.outLeg.baseBrand)}」＋回程「${escapeHtml(mixResult.cheapMix.retLeg.baseBrand)}」，全團 ${pax} 人實付 <strong>NT$ ${mixResult.cheapMix.groupAllIn.toLocaleString()}</strong>。</li>
+           <li><strong>分開開票注意事項：</strong>兩段需分別於兩家官網結帳，並確認護照英文拼音完全一致；若遇去程延誤，回程為獨立機票不享聯程免費改簽保障。</li>`
+        : `<li>目前候選航班不足 2 家不同航空公司，請於第 5 區搜尋並加入其他航空公司即可自動計算混搭方案。</li>`;
 
       proContainer.innerHTML = `
+        <div class="pro-item" style="border-top: 3px solid #4f46e5;">
+          <h4 style="color: var(--indigo-700);">🔀 混搭不同航空決策評估</h4>
+          <ul>${mixAdviceHtml}</ul>
+        </div>
         <div class="pro-item" style="border-top: 3px solid #0284c7;">
-          <h4 style="color: var(--sky-700);">🏆 最佳方案專業分析（${escapeHtml(bestPlan.airlineName)}）</h4>
+          <h4 style="color: var(--sky-700);">🏆 同航空來回評估（${escapeHtml(bestPlan.airlineName)}）</h4>
           <ul>
             <li><strong>出發日檔期評估：</strong>${seasonAdvice}</li>
-            <li><strong>時間效益比：</strong>扣除此行台日 1 小時時差後，日本境內有效停留 <strong>${bestPlan.stayHours} 小時</strong>，平均每小時停留機票成本 <strong>NT$ ${bestPlan.costPerStayHour.toLocaleString()} / 人</strong>。</li>
+            <li><strong>同票號保障優勢：</strong>同一張來回機票若去程因天候延誤，回程可由同一航空公司協助改期，且團體 ${pax} 人訂位代號統一管理。</li>
             <li><strong>團體總預算：</strong>全團 ${pax} 人實付 <strong>NT$ ${bestPlan.groupAllIn.toLocaleString()}</strong>（${bestPlan.bagSummaryLabel}）。</li>
           </ul>
         </div>
         <div class="pro-item" style="border-top: 3px solid #0d9488;">
-          <h4 style="color: var(--teal-700);">💰 最省方案與行李分段策略（${escapeHtml(cheapPlan.airlineName)}）</h4>
+          <h4 style="color: var(--teal-700);">💰 行李與總預算精算建議</h4>
           <ul>
-            <li><strong>行李分段精算：</strong>${bagStrategyTip}</li>
-            <li><strong>真實全包成本：</strong>單人裸票 NT$ ${cheapPlan.baseFarePerPax.toLocaleString()} ＋ 行李 NT$ ${cheapPlan.effectiveBagPerPax.toLocaleString()} ＝ 實付 <strong>NT$ ${cheapPlan.perPaxAllIn.toLocaleString()}</strong>。</li>
-            <li><strong>預算釋放效益：</strong>相較最佳方案，全團 ${pax} 人共節省 <strong>NT$ ${Math.max(0, groupDiffBestVsCheap).toLocaleString()}</strong>。</li>
-          </ul>
-        </div>
-        <div class="pro-item" style="border-top: 3px solid #7e22ce;">
-          <h4 style="color: var(--purple-700);">👑 奢華方案專業分析（${escapeHtml(luxuryPlan.airlineName)}）</h4>
-          <ul>
-            <li><strong>尊榮硬體與時間紅利：</strong>${escapeHtml(luxuryPlan.perksNote)}；全團 ${pax} 人使用專屬櫃檯與優先通關，可省下約 60～90 分鐘機場排隊時間。</li>
-            <li><strong>採購載重優勢：</strong>每人內含 <strong>${luxuryPlan.includedBagKg}kg</strong>（2 件 × 32kg），全團 ${pax} 人合計高達 <strong>${luxuryPlan.includedBagKg * pax}kg</strong> 託運額度。</li>
-            <li><strong>升級價差評估：</strong>單人比最佳經濟方案多 <strong>NT$ ${Math.max(0, luxuryPlan.perPaxAllIn - bestPlan.perPaxAllIn).toLocaleString()}</strong>（全團差額 NT$ ${Math.max(0, groupDiffLuxVsBest).toLocaleString()}）。</li>
+            <li><strong>目前行李設定：</strong>${BAGGAGE_PLAN_LABELS[bp]}；若去程輕裝、回程日本採購，建議選「僅回程購買」可再省一筆去程託運費。</li>
+            <li><strong>同航最省 vs 混搭最省：</strong>同航最省 NT$ ${cheapPlan.groupAllIn.toLocaleString()}；混搭最省 ${mixResult ? 'NT$ ' + mixResult.cheapMix.groupAllIn.toLocaleString() : '—'}。</li>
+            <li><strong>奢華升等參考：</strong>商務艙（${escapeHtml(luxuryPlan.airlineName)}）全團 ${pax} 人總價 NT$ ${luxuryPlan.groupAllIn.toLocaleString()}。</li>
           </ul>
         </div>
       `;
@@ -2794,7 +3117,10 @@
 
     function copyLineSummary() {
       const currentFlights = getActiveFlights();
-      const scored = computeScores(currentFlights.map(evaluateFlight));
+      const evaluated = currentFlights.map(evaluateFlight);
+      const scored = computeScores(evaluated);
+      const mixResult = computeMixAndMatchPlans(evaluated);
+
       const nonLux = scored.filter(x => x.cabin === 'economy' || x.cabin === 'premiumeconomy');
       const best = [...(nonLux.length ? nonLux : scored)].sort((a, b) => b.totalScore - a.totalScore)[0];
       const cheap = [...scored].sort((a, b) => a.groupAllIn - b.groupAllIn)[0];
@@ -2802,27 +3128,40 @@
       const lux = [...(luxPool.length ? luxPool : scored)].sort((a, b) => b.luxuryScore - a.luxuryScore)[0];
 
       const lines = [
-        `✈️ 【日本來回機票三方案分析】${AIRPORT_NAMES[appState.origin] || appState.origin} ⇄ ${AIRPORT_NAMES[appState.dest] || appState.dest}`,
+        `✈️ 【日本來回機票同航＆混搭分析】${AIRPORT_NAMES[appState.origin] || appState.origin} ⇄ ${AIRPORT_NAMES[appState.dest] || appState.dest}`,
         `📅 日期：${appState.departDate} ～ ${appState.returnDate}（${appState.tripDays}天${appState.tripDays - 1}夜・${appState.pax}人・${BAGGAGE_PLAN_LABELS[appState.baggagePlan]}）`,
         `──────────────────`,
-        `🏆 最佳方案：${best.airlineName} (${best.totalScore}分)`,
+        `🏆 同航最佳：${best.airlineName} (${best.totalScore}分)`,
         `   去 ${best.outDepTime}-${best.outArrTime} / 回 ${best.retDepTime}-${best.retArrTime}（實玩 ${best.stayHours}h）`,
-        `   單人 NT$ ${best.perPaxAllIn.toLocaleString()} ｜ 全團(${appState.pax}人) NT$ ${best.groupAllIn.toLocaleString()}`,
-        `💰 最省方案：${cheap.airlineName}（${cheap.bagSummaryLabel}）`,
-        `   單人 NT$ ${cheap.perPaxAllIn.toLocaleString()} ｜ 全團(${appState.pax}人) NT$ ${cheap.groupAllIn.toLocaleString()}（比最佳省 NT$ ${Math.max(0, best.groupAllIn - cheap.groupAllIn).toLocaleString()}）`,
-        `👑 奢華方案：${lux.airlineName}（${CABIN_LABELS[lux.cabin]}）`,
-        `   單人 NT$ ${lux.perPaxAllIn.toLocaleString()} ｜ 全團(${appState.pax}人) NT$ ${lux.groupAllIn.toLocaleString()}（含 ${lux.includedBagKg}kg 託運與貴賓室）`
+        `   單人 NT$ ${best.perPaxAllIn.toLocaleString()} ｜ 全團(${appState.pax}人) NT$ ${best.groupAllIn.toLocaleString()}`
       ];
+
+      if (mixResult) {
+        lines.push(
+          `🔀 混搭最佳：去程 ${mixResult.bestMix.outLeg.baseBrand}(${mixResult.bestMix.outLeg.depTime}) ＋ 回程 ${mixResult.bestMix.retLeg.baseBrand}(${mixResult.bestMix.retLeg.depTime})`,
+          `   日本實玩 ${mixResult.bestMix.stayHours}h ｜ 單人 NT$ ${mixResult.bestMix.perPaxAllIn.toLocaleString()} ｜ 全團 NT$ ${mixResult.bestMix.groupAllIn.toLocaleString()}`,
+          `💸 混搭最省：去程 ${mixResult.cheapMix.outLeg.baseBrand} ＋ 回程 ${mixResult.cheapMix.retLeg.baseBrand}`,
+          `   單人 NT$ ${mixResult.cheapMix.perPaxAllIn.toLocaleString()} ｜ 全團 NT$ ${mixResult.cheapMix.groupAllIn.toLocaleString()}`
+        );
+      }
+
+      lines.push(
+        `💰 同航最省：${cheap.airlineName}（${cheap.bagSummaryLabel}）`,
+        `   單人 NT$ ${cheap.perPaxAllIn.toLocaleString()} ｜ 全團(${appState.pax}人) NT$ ${cheap.groupAllIn.toLocaleString()}`,
+        `👑 奢華方案：${lux.airlineName}（${CABIN_LABELS[lux.cabin]}）`,
+        `   單人 NT$ ${lux.perPaxAllIn.toLocaleString()} ｜ 全團(${appState.pax}人) NT$ ${lux.groupAllIn.toLocaleString()}`
+      );
+
       const summaryText = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(summaryText).then(() => {
-          showToast('已複製 LINE 群組三方案分析摘要至剪貼簿！');
+          showToast('已複製 LINE 群組同航＆混搭分析摘要至剪貼簿！');
         }).catch(() => {
-          if (fallbackCopyText(summaryText)) showToast('已複製 LINE 群組三方案分析摘要至剪貼簿！');
+          if (fallbackCopyText(summaryText)) showToast('已複製 LINE 群組同航＆混搭分析摘要至剪貼簿！');
           else showToast('複製失敗，請手動選取複製');
         });
       } else {
-        if (fallbackCopyText(summaryText)) showToast('已複製 LINE 群組三方案分析摘要至剪貼簿！');
+        if (fallbackCopyText(summaryText)) showToast('已複製 LINE 群組同航＆混搭分析摘要至剪貼簿！');
         else showToast('複製失敗，請手動選取複製');
       }
     }
